@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cờ Tỷ Phú</title>
+    <link rel="icon" href="logo.png?v=2" type="image/png" />
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            user-select: none;
+        }
+
+        body {
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            background: radial-gradient(circle at 20% 20%, #2b1055 0%, #120428 55%, #090214 100%);
+            color: #ffffff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 1.2vh;
+            padding: 0.8vh;
+        }
+
+        /* Bàn cờ vuông vức gọn 1 màn hình */
+        .board {
+            height: 98.4vh;
+            width: 98.4vh;
+            display: grid;
+            grid-template-columns: 1.32fr repeat(9, 1fr) 1.32fr;
+            grid-template-rows: 1.32fr repeat(9, 1fr) 1.32fr;
+            gap: 2.5px;
+            background: linear-gradient(135deg, #ffd700, #ff007f, #00f2fe, #ffd700);
+            padding: 4px;
+            border-radius: 14px;
+            box-shadow: 0 0 35px rgba(255, 0, 127, 0.4), 0 0 55px rgba(0, 242, 254, 0.2);
+        }
+
+        .cell {
+            background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+            color: #090d16;
+            border-radius: 5px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 1.5px;
+            font-size: clamp(10.5px, 1.35vh, 15.5px);
+            text-align: center;
+            position: relative;
+            font-weight: 900;
+            overflow: hidden;
+            box-shadow: inset 0 0 3px rgba(0, 0, 0, 0.12);
+        }
+
+        .corner {
+            background: linear-gradient(135deg, #fef9c3 0%, #fde68a 100%);
+            justify-content: center;
+            font-size: clamp(11.5px, 1.5vh, 17px);
+            color: #78350f;
+            border: 1.5px solid #f59e0b;
+        }
+
+        .color-bar {
+            height: 1.65vh;
+            min-height: 11px;
+            width: 100%;
+            border-radius: 3px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: clamp(9.5px, 1.25vh, 14px);
+            color: #fff;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+        }
+
+        .cell-name {
+            line-height: 1.05;
+            padding: 0 1px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .price {
+            color: #0f172a;
+            font-size: clamp(9.5px, 1.2vh, 14px);
+            font-weight: 900;
+            line-height: 1.02;
+        }
+
+        .owned-p1 {
+            box-shadow: inset 0 0 0 3px #ff2a6d, 0 0 8px rgba(255, 42, 109, 0.65);
+            background: linear-gradient(180deg, #fff1f2 0%, #ffe4e6 100%);
+        }
+
+        .owned-p2 {
+            box-shadow: inset 0 0 0 3px #0284c7, 0 0 8px rgba(2, 132, 199, 0.65);
+            background: linear-gradient(180deg, #f0f9ff 0%, #e0f2fe 100%);
+        }
+
+        /* Nhân vật con người đứng trên bàn cờ */
+        .tokens {
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            gap: 2px;
+            height: 2.6vh;
+            z-index: 5;
+        }
+
+        .human-pawn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            animation: bouncePawn 1.2s infinite ease-in-out;
+            filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.6));
+        }
+
+        .human-pawn svg {
+            width: 2.35vh;
+            height: 2.35vh;
+        }
+
+        @keyframes bouncePawn {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-3px);
+            }
+        }
+
+        /* Khu vực trung tâm chữ siêu to */
+        .center-area {
+            grid-column: 2 / 11;
+            grid-row: 2 / 11;
+            background: radial-gradient(circle at center, #3b1877 0%, #190934 75%, #0f0524 100%);
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 1.5vh;
+            text-align: center;
+            position: relative;
+        }
+
+        .game-title {
+            font-size: clamp(28px, 4.8vh, 52px);
+            font-weight: 900;
+            background: linear-gradient(to right, #fde047, #f472b6, #38bdf8, #fde047);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: shineText 3s linear infinite;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        @keyframes shineText {
+            to {
+                background-position: 200% center;
+            }
+        }
+
+        .turn-pill {
+            margin-top: 1.2vh;
+            padding: 1vh 2.8vh;
+            border-radius: 50px;
+            font-size: clamp(18px, 2.7vh, 29px);
+            font-weight: 900;
+            background: rgba(255, 255, 255, 0.14);
+            border: 2px solid rgba(255, 255, 255, 0.35);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .dice-box {
+            font-size: clamp(32px, 5.4vh, 58px);
+            margin: 1.5vh 0;
+            background: rgba(15, 5, 36, 0.92);
+            padding: 1.1vh 3.6vh;
+            border-radius: 14px;
+            border: 2.5px solid #ffd700;
+            box-shadow: 0 0 22px rgba(255, 215, 0, 0.45);
+            letter-spacing: 6px;
+        }
+
+        .btn-group {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1.2vh;
+            margin-top: 0.6vh;
+        }
+
+        button {
+            padding: 1.3vh 2.6vh;
+            font-size: clamp(15px, 2.2vh, 23px);
+            font-weight: 900;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-transform: uppercase;
+        }
+
+        button:hover:not(:disabled) {
+            transform: translateY(-2px) scale(1.03);
+        }
+
+        #roll-btn {
+            background: linear-gradient(135deg, #00f5a0 0%, #00d9f5 100%);
+            color: #090214;
+            box-shadow: 0 4px 16px rgba(0, 245, 160, 0.5);
+        }
+
+        #roll-btn:disabled {
+            background: #475569;
+            color: #cbd5e1;
+            box-shadow: none;
+            cursor: not-allowed;
+        }
+
+        #buy-btn {
+            background: linear-gradient(135deg, #fde047 0%, #f59e0b 100%);
+            color: #1e1b4b;
+            box-shadow: 0 4px 16px rgba(245, 158, 11, 0.5);
+            display: none;
+        }
+
+        #upgrade-btn {
+            background: linear-gradient(135deg, #f43f5e 0%, #ec4899 100%);
+            color: white;
+            box-shadow: 0 4px 16px rgba(244, 63, 94, 0.5);
+            display: none;
+        }
+
+        #end-turn-btn {
+            background: linear-gradient(135deg, #a855f7 0%, #6366f1 100%);
+            color: white;
+            box-shadow: 0 4px 16px rgba(168, 85, 247, 0.5);
+            display: none;
+        }
+
+        /* Cột bên phải rộng rãi cho chữ siêu to */
+        .sidebar {
+            height: 98.4vh;
+            width: clamp(360px, 36vw, 510px);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 0.9vh;
+        }
+
+        .player-card {
+            flex: 1;
+            background: rgba(30, 16, 66, 0.92);
+            padding: 1.1vh 1.4vh;
+            border-radius: 12px;
+            border: 2px solid rgba(255, 255, 255, 0.16);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            transition: 0.25s;
+        }
+
+        .player-card.active-p1 {
+            border-color: #ff2a6d;
+            box-shadow: 0 0 22px rgba(255, 42, 109, 0.55);
+            background: linear-gradient(145deg, rgba(75, 18, 60, 0.95), rgba(30, 16, 66, 0.95));
+        }
+
+        .player-card.active-p2 {
+            border-color: #05d9e8;
+            box-shadow: 0 0 22px rgba(5, 217, 232, 0.55);
+            background: linear-gradient(145deg, rgba(14, 62, 96, 0.95), rgba(30, 16, 66, 0.95));
+        }
+
+        .player-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 0.5vh;
+            border-bottom: 1.5px solid rgba(255, 255, 255, 0.18);
+        }
+
+        .avatar-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .avatar-circle {
+            width: 4.5vh;
+            height: 4.5vh;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 3px;
+        }
+
+        .player-name-title {
+            font-size: clamp(19px, 2.5vh, 27px);
+            font-weight: 900;
+        }
+
+        .player-sub {
+            font-size: clamp(13px, 1.6vh, 17px);
+            font-weight: 700;
+        }
+
+        .money {
+            font-size: clamp(23px, 3.2vh, 36px);
+            font-weight: 900;
+            color: #4ade80;
+            text-shadow: 0 0 10px rgba(74, 222, 128, 0.45);
+        }
+
+        .prop-list {
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            margin-top: 0.6vh;
+            padding-right: 4px;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.4);
+            border-radius: 4px;
+        }
+
+        .prop-item {
+            background: rgba(15, 5, 36, 0.8);
+            padding: 0.65vh 1.1vh;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: clamp(15px, 2vh, 21px);
+            font-weight: 800;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+        }
+
+        .sell-btn {
+            background: linear-gradient(135deg, #ff2a6d, #d90429);
+            color: #ffffff;
+            padding: 0.45vh 1.2vh;
+            font-size: clamp(13.5px, 1.75vh, 18.5px);
+            border-radius: 20px;
+            text-transform: none;
+            white-space: nowrap;
+        }
+
+        .log-box {
+            height: 24vh;
+            background: rgba(15, 5, 36, 0.94);
+            border: 2px solid rgba(255, 215, 0, 0.4);
+            padding: 1.1vh 1.4vh;
+            border-radius: 12px;
+            overflow-y: auto;
+            font-size: clamp(15px, 2vh, 21px);
+            line-height: 1.45;
+        }
+
+        .log-box p {
+            margin-bottom: 7px;
+            padding-bottom: 6px;
+            border-bottom: 1px dashed rgba(255, 255, 255, 0.16);
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Bàn cờ 40 ô vuông vức 1 màn hình -->
+    <div class="board" id="board">
+        <div class="center-area">
+            <div class="game-title">✨ CỜ TỶ PHÚ ✨</div>
+            <p style="font-size: clamp(14px, 1.85vh, 20px); color: #e2e8f0; margin-top: 2px; font-weight: 700;">
+                Bàn Cờ 40 Ô Chuẩn Quốc Tế
+            </p>
+
+            <div class="turn-pill" id="turn-indicator">
+                <span id="turn-avatar"></span>
+                <span id="turn-text" style="color: #ff7597;">Lượt của: Người A</span>
+            </div>
+
+            <div class="dice-box" id="dice-display">🎲 🎲</div>
+
+            <div class="btn-group">
+                <button id="roll-btn" onclick="rollDice()">🎲 Tung Xúc Xắc</button>
+                <button id="buy-btn" onclick="buyProperty()">📜 Mua Đất</button>
+                <button id="upgrade-btn" onclick="upgradeProperty()">🏰 Xây Nhà</button>
+                <button id="end-turn-btn" onclick="endTurn()">⏭️ Xong Lượt</button>
+            </div>
+
+            <p style="font-size: clamp(14px, 1.85vh, 20px); color: #fde047; margin-top: 1.4vh; font-weight: 800;">
+                💡 Hết tiền? Bấm <b>"Bán +$..."</b> bên phải để thu hồi 50% vốn!
+            </p>
+        </div>
+    </div>
+
+    <!-- Thanh trạng thái Người A & Người B -->
+    <div class="sidebar">
+        <!-- Thẻ Người A -->
+        <div class="player-card active-p1" id="p1-card">
+            <div class="player-header">
+                <div class="avatar-info">
+                    <div class="avatar-circle" style="background: linear-gradient(135deg, #ff2a6d, #ff758f);"
+                        id="p1-header-icon"></div>
+                    <div>
+                        <div class="player-name-title" style="color: #ff7597;">Người A</div>
+                        <div class="player-sub" style="color: #fda4af;">Đội Hồng Ruby</div>
+                    </div>
+                </div>
+                <span class="money" id="p1-money">$1500</span>
+            </div>
+            <div class="prop-list" id="p1-props"><span style="font-size:1.8vh; color:#cbd5e1;">Chưa sở hữu bất động
+                    sản</span></div>
+        </div>
+
+        <!-- Thẻ Người B -->
+        <div class="player-card" id="p2-card">
+            <div class="player-header">
+                <div class="avatar-info">
+                    <div class="avatar-circle" style="background: linear-gradient(135deg, #05d9e8, #0077b6);"
+                        id="p2-header-icon"></div>
+                    <div>
+                        <div class="player-name-title" style="color: #67e8f9;">Người B</div>
+                        <div class="player-sub" style="color: #a5f3fc;">Đội Xanh Sapphire</div>
+                    </div>
+                </div>
+                <span class="money" id="p2-money">$1500</span>
+            </div>
+            <div class="prop-list" id="p2-props"><span style="font-size:1.8vh; color:#cbd5e1;">Chưa sở hữu bất động
+                    sản</span></div>
+        </div>
+
+        <!-- Nhật ký trận đấu -->
+        <div class="log-box" id="game-log">
+            <p>✨ Chào mừng <b>Người A</b> và <b>Người B</b>! Người A tung xúc xắc trước.</p>
+        </div>
+    </div>
+
+    <script>
+        const humanSVGs = [
+            `<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="32" cy="18" r="12" fill="#FDBA74" stroke="#7C2D12" stroke-width="2.5"/>
+                <path d="M20 16C20 9 25 5 32 5C39 5 44 9 44 16C40 12 24 12 20 16Z" fill="#451A03"/>
+                <circle cx="28" cy="18" r="1.8" fill="#1E293B"/>
+                <circle cx="36" cy="18" r="1.8" fill="#1E293B"/>
+                <path d="M29 23Q32 26 35 23" stroke="#9A3412" stroke-width="2" stroke-linecap="round"/>
+                <path d="M14 56C14 42 21 34 32 34C43 34 50 42 50 56H14Z" fill="#FF2A6D" stroke="#FFFFFF" stroke-width="2.5"/>
+                <text x="32" y="51" font-size="13" font-weight="900" fill="#FFF" text-anchor="middle">A</text>
+            </svg>`,
+            `<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="32" cy="18" r="12" fill="#FDE68A" stroke="#78350F" stroke-width="2.5"/>
+                <path d="M20 15C20 8 26 4 32 4C38 4 44 8 44 15L41 12L32 14L23 12L20 15Z" fill="#1E1B4B"/>
+                <circle cx="28" cy="18" r="1.8" fill="#1E293B"/>
+                <circle cx="36" cy="18" r="1.8" fill="#1E293B"/>
+                <path d="M29 23Q32 26 35 23" stroke="#9A3412" stroke-width="2" stroke-linecap="round"/>
+                <path d="M14 56C14 42 21 34 32 34C43 34 50 42 50 56H14Z" fill="#0284C7" stroke="#FFFFFF" stroke-width="2.5"/>
+                <text x="32" y="51" font-size="13" font-weight="900" fill="#FFF" text-anchor="middle">B</text>
+            </svg>`
+        ];
+
+        document.getElementById("p1-header-icon").innerHTML = humanSVGs[0];
+        document.getElementById("p2-header-icon").innerHTML = humanSVGs[1];
+
+        const rawBoard = [
+            { name: "🚩 BẮT ĐẦU", type: "start" },
+            { name: "Phú Quốc", type: "prop", price: 60, rent: 10, houseCost: 50, color: "#854d0e" },
+            { name: "🎁 Khí Vận", type: "chance" },
+            { name: "Côn Đảo", type: "prop", price: 60, rent: 12, houseCost: 50, color: "#854d0e" },
+            { name: "💸 Thuế", type: "tax", amount: 200 },
+            { name: "🚄 Ga Sài Gòn", type: "rail", price: 200, rent: 50 },
+            { name: "Mũi Né", type: "prop", price: 100, rent: 18, houseCost: 50, color: "#0284c7" },
+            { name: "❓ Cơ Hội", type: "chance" },
+            { name: "Phan Thiết", type: "prop", price: 100, rent: 18, houseCost: 50, color: "#0284c7" },
+            { name: "Vũng Tàu", type: "prop", price: 120, rent: 24, houseCost: 50, color: "#0284c7" },
+
+            { name: "⛓️ THĂM TÙ", type: "jail" },
+            { name: "Đà Lạt", type: "prop", price: 140, rent: 30, houseCost: 100, color: "#db2777" },
+            { name: "⚡ Điện Lực", type: "util", price: 150, rent: 40 },
+            { name: "Buôn Ma Thuột", type: "prop", price: 140, rent: 30, houseCost: 100, color: "#db2777" },
+            { name: "Pleiku", type: "prop", price: 160, rent: 36, houseCost: 100, color: "#db2777" },
+            { name: "🚄 Ga Đà Nẵng", type: "rail", price: 200, rent: 50 },
+            { name: "Nha Trang", type: "prop", price: 180, rent: 42, houseCost: 100, color: "#ea580c" },
+            { name: "🎁 Khí Vận", type: "chance" },
+            { name: "Quy Nhơn", type: "prop", price: 180, rent: 42, houseCost: 100, color: "#ea580c" },
+            { name: "Tuy Hòa", type: "prop", price: 200, rent: 48, houseCost: 100, color: "#ea580c" },
+
+            { name: "🅿️ ĐỖ XE", type: "free" },
+            { name: "Hội An", type: "prop", price: 220, rent: 55, houseCost: 150, color: "#dc2626" },
+            { name: "❓ Cơ Hội", type: "chance" },
+            { name: "Huế", type: "prop", price: 220, rent: 55, houseCost: 150, color: "#dc2626" },
+            { name: "Đà Nẵng", type: "prop", price: 240, rent: 62, houseCost: 150, color: "#dc2626" },
+            { name: "🚄 Ga Vinh", type: "rail", price: 200, rent: 50 },
+            { name: "Vinh", type: "prop", price: 260, rent: 70, houseCost: 150, color: "#ca8a04" },
+            { name: "Thanh Hóa", type: "prop", price: 260, rent: 70, houseCost: 150, color: "#ca8a04" },
+            { name: "💧 Cấp Nước", type: "util", price: 150, rent: 40 },
+            { name: "Ninh Bình", type: "prop", price: 280, rent: 78, houseCost: 150, color: "#ca8a04" },
+
+            { name: "🚓 VÀO TÙ", type: "gotojail" },
+            { name: "Hạ Long", type: "prop", price: 300, rent: 85, houseCost: 200, color: "#16a34a" },
+            { name: "Hải Phòng", type: "prop", price: 300, rent: 85, houseCost: 200, color: "#16a34a" },
+            { name: "🎁 Khí Vận", type: "chance" },
+            { name: "Sa Pa", type: "prop", price: 320, rent: 95, houseCost: 200, color: "#16a34a" },
+            { name: "🚄 Ga Hà Nội", type: "rail", price: 200, rent: 50 },
+            { name: "❓ Cơ Hội", type: "chance" },
+            { name: "Hà Nội", type: "prop", price: 350, rent: 115, houseCost: 200, color: "#1d4ed8" },
+            { name: "💎 Thuế Xa Xỉ", type: "tax", amount: 150 },
+            { name: "TP.HCM", type: "prop", price: 400, rent: 150, houseCost: 200, color: "#1d4ed8" }
+        ];
+
+        const boardData = rawBoard.map((item, idx) => {
+            let row, col;
+            if (idx <= 10) { row = 11; col = 11 - idx; }
+            else if (idx <= 20) { row = 11 - (idx - 10); col = 1; }
+            else if (idx <= 30) { row = 1; col = 1 + (idx - 20); }
+            else { row = 1 + (idx - 30); col = 11; }
+
+            return {
+                ...item,
+                id: idx,
+                gridRow: row,
+                gridCol: col,
+                owner: null,
+                level: 0
+            };
+        });
+
+        const players = [
+            { id: 0, name: "Người A", textColor: "#ff7597", money: 1500, pos: 0, inJail: false },
+            { id: 1, name: "Người B", textColor: "#67e8f9", money: 1500, pos: 0, inJail: false }
+        ];
+
+        let currentPlayer = 0;
+
+        function getRent(cell) {
+            if (cell.type !== "prop") return cell.rent;
+            if (cell.level === 0) return cell.rent;
+            if (cell.level === 5) return cell.rent * 5;
+            return Math.round(cell.rent * (1 + cell.level * 0.8));
+        }
+
+        function initBoard() {
+            const boardEl = document.getElementById("board");
+            boardData.forEach((cell) => {
+                const cellDiv = document.createElement("div");
+                const isCorner = [0, 10, 20, 30].includes(cell.id);
+                cellDiv.className = isCorner ? "cell corner" : "cell";
+                cellDiv.id = `cell-${cell.id}`;
+                cellDiv.style.gridRow = cell.gridRow;
+                cellDiv.style.gridColumn = cell.gridCol;
+
+                let html = "";
+                if (cell.type === "prop") {
+                    html += `<div class="color-bar" id="bar-${cell.id}" style="background:${cell.color}"></div>`;
+                }
+                html += `<div class="cell-name">${cell.name}</div>`;
+
+                if (["prop", "rail", "util"].includes(cell.type)) {
+                    html += `<div class="price" id="price-${cell.id}">$${cell.price}</div>`;
+                } else if (cell.type === "tax") {
+                    html += `<div class="price" style="color:#be123c;">-$${cell.amount}</div>`;
+                }
+
+                html += `<div class="tokens" id="tokens-${cell.id}"></div>`;
+                cellDiv.innerHTML = html;
+                boardEl.appendChild(cellDiv);
+            });
+            updateTokens();
+            updateTurnBanner();
+        }
+
+        function updateTokens() {
+            document.querySelectorAll(".tokens").forEach(el => el.innerHTML = "");
+            players.forEach(p => {
+                const pawn = document.createElement("div");
+                pawn.className = "human-pawn";
+                pawn.title = p.name;
+                pawn.innerHTML = humanSVGs[p.id];
+                document.getElementById(`tokens-${p.pos}`).appendChild(pawn);
+            });
+        }
+
+        function updateTurnBanner() {
+            const p = players[currentPlayer];
+            const avatarSpan = document.getElementById("turn-avatar");
+            avatarSpan.innerHTML = `<div style="width:3vh; height:3vh; display:flex;">${humanSVGs[p.id]}</div>`;
+            const textSpan = document.getElementById("turn-text");
+            textSpan.innerText = `Lượt của: ${p.name}`;
+            textSpan.style.color = p.textColor;
+        }
+
+        function addLog(msg) {
+            const logBox = document.getElementById("game-log");
+            const p = document.createElement("p");
+            p.innerHTML = msg;
+            logBox.prepend(p);
+        }
+
+        function rollDice() {
+            const p = players[currentPlayer];
+            document.getElementById("roll-btn").disabled = true;
+
+            if (p.inJail) {
+                p.inJail = false;
+                addLog(`🔓 <b style="color:${p.textColor}">${p.name}</b> mãn hạn tù, tự do vào lượt kế!`);
+                document.getElementById("end-turn-btn").style.display = "inline-block";
+                return;
+            }
+
+            const d1 = Math.floor(Math.random() * 6) + 1;
+            const d2 = Math.floor(Math.random() * 6) + 1;
+            const total = d1 + d2;
+            document.getElementById("dice-display").innerText = `🎲 ${d1} + ${d2}`;
+
+            let oldPos = p.pos;
+            p.pos = (p.pos + total) % 40;
+
+            if (p.pos < oldPos) {
+                p.money += 200;
+                addLog(`💰 <b style="color:${p.textColor}">${p.name}</b> qua ô BẮT ĐẦU, nhận <b>$200</b>!`);
+            }
+
+            updateTokens();
+            handleCellAction(p);
+            updateUI();
+        }
+
+        function handleCellAction(p) {
+            const cell = boardData[p.pos];
+            addLog(`👣 <b style="color:${p.textColor}">${p.name}</b> tới <b>${cell.name}</b>.`);
+
+            if (["prop", "rail", "util"].includes(cell.type)) {
+                if (cell.owner === null) {
+                    if (p.money >= cell.price) {
+                        const btn = document.getElementById("buy-btn");
+                        btn.style.display = "inline-block";
+                        btn.innerText = `📜 Mua ${cell.name} ($${cell.price})`;
+                    } else {
+                        addLog(`⚠️ <b style="color:${p.textColor}">${p.name}</b> không đủ tiền mua ${cell.name}.`);
+                    }
+                } else if (cell.owner === p.id) {
+                    if (cell.type === "prop" && cell.level < 5 && p.money >= cell.houseCost) {
+                        const upBtn = document.getElementById("upgrade-btn");
+                        const nextLabel = cell.level === 4 ? "Khách Sạn 🏨" : `Nhà Cấp ${cell.level + 1} 🏠`;
+                        upBtn.style.display = "inline-block";
+                        upBtn.innerText = `🏰 Xây ${nextLabel} ($${cell.houseCost})`;
+                    }
+                } else {
+                    const owner = players[cell.owner];
+                    const rentAmount = getRent(cell);
+                    p.money -= rentAmount;
+                    owner.money += rentAmount;
+                    addLog(`💸 <b style="color:${p.textColor}">${p.name}</b> trả <b>$${rentAmount}</b> cho <b style="color:${owner.textColor}">${owner.name}</b>.`);
+                    checkBankrupt(p);
+                }
+            } else if (cell.type === "tax") {
+                p.money -= cell.amount;
+                addLog(`🏛️ <b style="color:${p.textColor}">${p.name}</b> nộp thuế <b>$${cell.amount}</b>.`);
+                checkBankrupt(p);
+            } else if (cell.type === "chance") {
+                const events = [
+                    { text: "Đầu tư trúng lớn, nhận +$150!", money: 150 },
+                    { text: "Đóng phí bảo trì biệt thự, mất -$100!", money: -100 },
+                    { text: "Trúng giải độc đắc mini, nhận +$120!", money: 120 },
+                    { text: "Bị phạt giao thông, mất -$80!", money: -80 },
+                    { text: "Nhận cổ tức ngân hàng, nhận +$200!", money: 200 }
+                ];
+                const ev = events[Math.floor(Math.random() * events.length)];
+                p.money += ev.money;
+                addLog(`🎴 <b>Thẻ bài:</b> ${ev.text}`);
+                checkBankrupt(p);
+            } else if (cell.type === "gotojail") {
+                p.pos = 10;
+                p.inJail = true;
+                updateTokens();
+                addLog(`🚓 <b style="color:${p.textColor}">${p.name}</b> bị đưa vào tù! Nghỉ 1 lượt.`);
+            }
+
+            document.getElementById("end-turn-btn").style.display = "inline-block";
+        }
+
+        function buyProperty() {
+            const p = players[currentPlayer];
+            const cell = boardData[p.pos];
+
+            if (p.money >= cell.price && cell.owner === null) {
+                p.money -= cell.price;
+                cell.owner = p.id;
+
+                const cellDiv = document.getElementById(`cell-${cell.id}`);
+                cellDiv.classList.add(p.id === 0 ? "owned-p1" : "owned-p2");
+                document.getElementById(`price-${cell.id}`).innerText = `Thuê: $${getRent(cell)}`;
+
+                addLog(`✨ <b style="color:${p.textColor}">${p.name}</b> mua <b>${cell.name}</b> ($${cell.price}).`);
+                document.getElementById("buy-btn").style.display = "none";
+                updateUI();
+            }
+        }
+
+        function upgradeProperty() {
+            const p = players[currentPlayer];
+            const cell = boardData[p.pos];
+
+            if (cell.owner === p.id && cell.type === "prop" && cell.level < 5 && p.money >= cell.houseCost) {
+                p.money -= cell.houseCost;
+                cell.level += 1;
+
+                const bar = document.getElementById(`bar-${cell.id}`);
+                bar.innerText = cell.level === 5 ? "🏨" : "🏠".repeat(cell.level);
+                document.getElementById(`price-${cell.id}`).innerText = `Thuê: $${getRent(cell)}`;
+
+                const buildingName = cell.level === 5 ? "Khách Sạn 🏨" : `Nhà cấp ${cell.level} 🏠`;
+                addLog(`🏰 <b style="color:${p.textColor}">${p.name}</b> xây <b>${buildingName}</b> tại ${cell.name}! Thuê: <b>$${getRent(cell)}</b>.`);
+
+                document.getElementById("upgrade-btn").style.display = "none";
+                updateUI();
+            }
+        }
+
+        function sellProperty(cellId) {
+            const cell = boardData[cellId];
+            if (cell.owner === null) return;
+
+            const owner = players[cell.owner];
+            const totalInvested = cell.price + (cell.level * (cell.houseCost || 0));
+            const refund = Math.floor(totalInvested * 0.5);
+
+            owner.money += refund;
+            cell.owner = null;
+            cell.level = 0;
+
+            const cellDiv = document.getElementById(`cell-${cell.id}`);
+            cellDiv.classList.remove("owned-p1", "owned-p2");
+            document.getElementById(`price-${cell.id}`).innerText = `$${cell.price}`;
+            if (cell.type === "prop") {
+                document.getElementById(`bar-${cell.id}`).innerText = "";
+            }
+
+            if (players[currentPlayer].pos === cellId) {
+                document.getElementById("upgrade-btn").style.display = "none";
+            }
+
+            addLog(`🏦 <b style="color:${owner.textColor}">${owner.name}</b> bán <b>${cell.name}</b> thu về <b>$${refund}</b>.`);
+            updateUI();
+        }
+
+        function endTurn() {
+            const p = players[currentPlayer];
+            if (p.money < 0) {
+                checkBankrupt(p, true);
+                return;
+            }
+
+            document.getElementById("buy-btn").style.display = "none";
+            document.getElementById("upgrade-btn").style.display = "none";
+            document.getElementById("end-turn-btn").style.display = "none";
+            document.getElementById("roll-btn").disabled = false;
+
+            currentPlayer = currentPlayer === 0 ? 1 : 0;
+            updateTurnBanner();
+
+            document.getElementById("p1-card").classList.toggle("active-p1", currentPlayer === 0);
+            document.getElementById("p2-card").classList.toggle("active-p2", currentPlayer === 1);
+            updateUI();
+        }
+
+        function checkBankrupt(p, forceCheck = false) {
+            if (p.money < 0) {
+                const ownedProps = boardData.filter(c => c.owner === p.id);
+                if (ownedProps.length === 0 || forceCheck) {
+                    const winner = players[p.id === 0 ? 1 : 0];
+                    alert(`👑 ${p.name} đã phá sản! ${winner.name} chiến thắng!`);
+                    location.reload();
+                } else {
+                    addLog(`🚨 <b style="color:${p.textColor}">${p.name}</b> đang âm tiền ($${p.money})! Hãy bán bớt đất.`);
+                }
+            }
+        }
+
+        function updateUI() {
+            players.forEach(p => {
+                const moneyEl = document.getElementById(`p${p.id + 1}-money`);
+                moneyEl.innerText = `$${p.money}`;
+                moneyEl.style.color = p.money < 0 ? "#fb7185" : "#4ade80";
+
+                const propContainer = document.getElementById(`p${p.id + 1}-props`);
+                const owned = boardData.filter(c => c.owner === p.id);
+
+                if (owned.length === 0) {
+                    propContainer.innerHTML = `<span style="font-size:1.8vh; color:#cbd5e1;">Chưa sở hữu bất động sản</span>`;
+                } else {
+                    propContainer.innerHTML = owned.map(c => {
+                        const totalVal = c.price + (c.level * (c.houseCost || 0));
+                        const sellVal = Math.floor(totalVal * 0.5);
+                        const lvlIcon = c.level === 5 ? "🏨" : (c.level > 0 ? `🏠x${c.level}` : "");
+                        return `
+                            <div class="prop-item">
+                                <span><b style="color:${c.color || '#38bdf8'}">◆</b> ${c.name} ${lvlIcon}</span>
+                                <button class="sell-btn" onclick="sellProperty(${c.id})">Bán +$${sellVal}</button>
+                            </div>
+                        `;
+                    }).join("");
+                }
+            });
+        }
+
+        initBoard();
+        updateUI();
+    </script>
+</body>
+
+</html>
