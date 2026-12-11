@@ -37,6 +37,53 @@
             align-items: center;
             gap: 1.2vh;
             padding: 0.8vh;
+            transition: background 1.4s ease;
+        }
+
+        /* ================= CHU KỲ NGÀY / HOÀNG HÔN / ĐÊM NEON ================= */
+        body.time-day {
+            background: radial-gradient(circle at 25% 15%, #1d4ed8 0%, #1e1b4b 60%, #0f172a 100%);
+        }
+
+        body.time-sunset {
+            background: radial-gradient(circle at 30% 20%, #9a3412 0%, #581c87 55%, #1e1b4b 100%);
+        }
+
+        body.time-night {
+            background: radial-gradient(circle at 20% 20%, #17082e 0%, #090214 65%, #030008 100%);
+        }
+
+        /* Hiệu ứng rung màn hình khi vào tù / phạt nặng / phá sản */
+        @keyframes screenShake {
+
+            0%,
+            100% {
+                transform: translate(0, 0) rotate(0deg);
+            }
+
+            15% {
+                transform: translate(-8px, -5px) rotate(-0.6deg);
+            }
+
+            30% {
+                transform: translate(8px, 4px) rotate(0.6deg);
+            }
+
+            45% {
+                transform: translate(-6px, 6px) rotate(-0.4deg);
+            }
+
+            60% {
+                transform: translate(6px, -4px) rotate(0.4deg);
+            }
+
+            75% {
+                transform: translate(-4px, 2px) rotate(-0.2deg);
+            }
+        }
+
+        .shake-effect {
+            animation: screenShake 0.55s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
         }
 
         /* ================= BÀN CỜ VUÔNG VỨC 40 Ô ================= */
@@ -53,10 +100,15 @@
             border-radius: 14px;
             box-shadow: 0 0 35px rgba(255, 0, 127, 0.4), 0 0 55px rgba(0, 242, 254, 0.2);
             position: relative;
+            transition: box-shadow 1.2s ease;
+        }
+
+        body.time-night .board {
+            box-shadow: 0 0 45px rgba(168, 85, 247, 0.65), 0 0 85px rgba(56, 189, 248, 0.35);
         }
 
         .cell {
-            background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+            background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
             color: #090d16;
             border-radius: 5px;
             display: flex;
@@ -69,13 +121,23 @@
             font-weight: 900;
             overflow: visible;
             box-shadow: inset 0 0 3px rgba(0, 0, 0, 0.12);
-            transition: transform 0.2s, box-shadow 0.25s;
+            transition: transform 0.2s, box-shadow 0.25s, background 1s ease, color 1s ease;
+        }
+
+        body.time-night .cell:not(.corner) {
+            background: linear-gradient(180deg, #1e1b4b 0%, #0f172a 100%);
+            color: #f8fafc;
+            box-shadow: inset 0 0 6px rgba(139, 92, 246, 0.35);
+        }
+
+        body.time-night .cell:not(.corner) .price {
+            color: #fde047;
         }
 
         .cell.active-step {
-            transform: scale(1.06);
+            transform: scale(1.07);
             z-index: 25;
-            box-shadow: 0 0 18px #fde047, inset 0 0 0 2.5px #f59e0b;
+            box-shadow: 0 0 18px #fde047, inset 0 0 0 2.5px #f59e0b !important;
         }
 
         .corner {
@@ -86,17 +148,56 @@
             border: 1.5px solid #f59e0b;
         }
 
+        body.time-night .corner {
+            background: linear-gradient(135deg, #312e81 0%, #1e1b4b 100%);
+            color: #fde047;
+            border-color: #eab308;
+        }
+
         .color-bar {
-            height: 1.55vh;
-            min-height: 10px;
+            height: 1.6vh;
+            min-height: 11px;
             width: 100%;
             border-radius: 3px;
             display: flex;
             justify-content: center;
             align-items: center;
-            font-size: clamp(9px, 1.2vh, 13.5px);
+            font-size: clamp(8.5px, 1.15vh, 13px);
             color: #fff;
             text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+            position: relative;
+            transition: box-shadow 0.8s ease;
+        }
+
+        /* Đèn cửa sổ phát sáng ấm áp vào Ban Đêm cho nhà/khách sạn */
+        body.time-night .cell.has-buildings .color-bar {
+            box-shadow: 0 0 12px #fde047, inset 0 0 8px rgba(253, 224, 71, 0.9);
+            animation: warmWindowGlow 1.8s infinite alternate;
+        }
+
+        @keyframes warmWindowGlow {
+            from {
+                filter: brightness(1) drop-shadow(0 0 3px #fde047);
+            }
+
+            to {
+                filter: brightness(1.3) drop-shadow(0 0 8px #f59e0b);
+            }
+        }
+
+        .monopoly-tag {
+            position: absolute;
+            top: -6px;
+            right: -3px;
+            background: linear-gradient(135deg, #fde047, #f59e0b);
+            color: #1e1b4b;
+            font-size: clamp(7px, 0.95vh, 10.5px);
+            font-weight: 900;
+            padding: 0 4px;
+            border-radius: 6px;
+            border: 1px solid #ffffff;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.6);
+            z-index: 12;
         }
 
         .cell-name {
@@ -117,16 +218,35 @@
 
         /* Sở hữu động theo màu người chơi chọn */
         .owned-p1 {
-            box-shadow: inset 0 0 0 3px var(--p1-main), 0 0 10px var(--p1-glow);
-            background: linear-gradient(180deg, #ffffff 0%, var(--p1-bg-soft) 100%);
+            box-shadow: inset 0 0 0 3px var(--p1-main), 0 0 10px var(--p1-glow) !important;
+            background: linear-gradient(180deg, #ffffff 0%, var(--p1-bg-soft) 100%) !important;
+        }
+
+        body.time-night .owned-p1 {
+            background: linear-gradient(180deg, #1e1b4b 0%, var(--p1-bg-soft) 100%) !important;
         }
 
         .owned-p2 {
-            box-shadow: inset 0 0 0 3px var(--p2-main), 0 0 10px var(--p2-glow);
-            background: linear-gradient(180deg, #ffffff 0%, var(--p2-bg-soft) 100%);
+            box-shadow: inset 0 0 0 3px var(--p2-main), 0 0 10px var(--p2-glow) !important;
+            background: linear-gradient(180deg, #ffffff 0%, var(--p2-bg-soft) 100%) !important;
         }
 
-        /* ================= NHÂN VẬT LỚN TRÊN BÀN CỜ ================= */
+        body.time-night .owned-p2 {
+            background: linear-gradient(180deg, #1e1b4b 0%, var(--p2-bg-soft) 100%) !important;
+        }
+
+        /* Trạng thái cầm cố đất (Mortgaged) */
+        .cell.mortgaged {
+            opacity: 0.62;
+            filter: grayscale(0.75);
+            background-image: repeating-linear-gradient(-45deg,
+                    rgba(100, 116, 139, 0.25),
+                    rgba(100, 116, 139, 0.25) 6px,
+                    rgba(15, 23, 42, 0.2) 6px,
+                    rgba(15, 23, 42, 0.2) 12px) !important;
+        }
+
+        /* ================= NHÂN VẬT LỚN & BIỂU CẢM ĐỘNG TRÊN BÀN CỜ ================= */
         .tokens {
             display: flex;
             justify-content: center;
@@ -143,6 +263,7 @@
             align-items: center;
             animation: bouncePawn 1.15s infinite ease-in-out;
             filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.85));
+            position: relative;
         }
 
         .human-pawn:nth-child(2) {
@@ -150,8 +271,8 @@
         }
 
         .human-pawn svg {
-            width: 3.85vh;
-            height: 3.85vh;
+            width: 3.95vh;
+            height: 3.95vh;
         }
 
         @keyframes bouncePawn {
@@ -180,9 +301,21 @@
             text-align: center;
             position: relative;
             overflow: hidden;
+            transition: background 1.4s ease;
         }
 
-        /* Vòng tròn ma thuật nền trung tâm */
+        body.time-day .center-area {
+            background: radial-gradient(circle at center, #1e40af 0%, #1e1b4b 75%, #0f172a 100%);
+        }
+
+        body.time-sunset .center-area {
+            background: radial-gradient(circle at center, #7c2d12 0%, #4c1d95 72%, #1e1b4b 100%);
+        }
+
+        body.time-night .center-area {
+            background: radial-gradient(circle at center, #2e1065 0%, #090214 80%, #020008 100%);
+        }
+
         .arcane-bg-ring {
             position: absolute;
             width: 58vh;
@@ -223,8 +356,33 @@
             }
         }
 
+        /* Thanh công cụ góc trên trung tâm (Thời tiết Ngày/Đêm & Âm thanh) */
+        .center-top-controls {
+            position: absolute;
+            top: 1vh;
+            left: 1vh;
+            right: 1vh;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 6;
+            pointer-events: none;
+        }
+
+        .mini-pill-btn {
+            pointer-events: auto;
+            padding: 0.55vh 1.2vh;
+            font-size: clamp(11px, 1.5vh, 15px);
+            background: rgba(15, 5, 36, 0.82);
+            color: #fde047;
+            border: 1.5px solid rgba(253, 224, 71, 0.45);
+            border-radius: 30px;
+            text-transform: none;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+        }
+
         .game-title {
-            font-size: clamp(26px, 4.4vh, 48px);
+            font-size: clamp(24px, 4.1vh, 45px);
             font-weight: 900;
             background: linear-gradient(to right, #fde047, #f472b6, #38bdf8, #fde047);
             background-size: 200% auto;
@@ -234,6 +392,7 @@
             letter-spacing: 2px;
             text-transform: uppercase;
             z-index: 2;
+            margin-top: 1.5vh;
         }
 
         @keyframes shineText {
@@ -243,12 +402,12 @@
         }
 
         .turn-pill {
-            margin-top: 0.9vh;
-            padding: 0.8vh 2.4vh;
+            margin-top: 0.8vh;
+            padding: 0.75vh 2.2vh;
             border-radius: 50px;
-            font-size: clamp(17px, 2.5vh, 27px);
+            font-size: clamp(16px, 2.35vh, 25px);
             font-weight: 900;
-            background: rgba(15, 5, 36, 0.72);
+            background: rgba(15, 5, 36, 0.78);
             border: 2px solid rgba(255, 255, 255, 0.35);
             display: flex;
             align-items: center;
@@ -257,11 +416,31 @@
             transition: border-color 0.3s, box-shadow 0.3s;
         }
 
+        .double-streak-badge {
+            font-size: clamp(11px, 1.45vh, 15px);
+            padding: 2px 9px;
+            border-radius: 20px;
+            background: linear-gradient(135deg, #f59e0b, #ef4444);
+            color: #ffffff;
+            display: none;
+            animation: pulseFast 0.8s infinite alternate;
+        }
+
+        @keyframes pulseFast {
+            from {
+                transform: scale(0.96);
+            }
+
+            to {
+                transform: scale(1.06);
+            }
+        }
+
         /* BỆ NĂNG LƯỢNG XÚC XẮC 3D HUYỀN BÍ */
         .mystic-altar {
             position: relative;
-            margin: 1.4vh 0;
-            padding: 1.6vh 3.8vh;
+            margin: 1.2vh 0;
+            padding: 1.5vh 3.6vh;
             border-radius: 22px;
             background: radial-gradient(circle at center, rgba(126, 34, 206, 0.55) 0%, rgba(15, 5, 36, 0.95) 85%);
             border: 2.5px solid rgba(253, 224, 71, 0.65);
@@ -292,8 +471,8 @@
 
         .arcane-rune-circle {
             position: absolute;
-            width: 18vh;
-            height: 18vh;
+            width: 17vh;
+            height: 17vh;
             border-radius: 50%;
             border: 2px solid rgba(253, 224, 71, 0.25);
             box-shadow: 0 0 20px rgba(192, 132, 252, 0.35);
@@ -311,17 +490,17 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 2.6vh;
+            gap: 2.5vh;
             perspective: 900px;
             z-index: 4;
-            padding: 0.6vh 0;
+            padding: 0.5vh 0;
         }
 
         .dice-3d-wrap {
-            width: 7.4vh;
-            height: 7.4vh;
-            min-width: 52px;
-            min-height: 52px;
+            width: 7.2vh;
+            height: 7.2vh;
+            min-width: 50px;
+            min-height: 50px;
             perspective: 800px;
         }
 
@@ -403,42 +582,40 @@
             box-shadow: 0 0 10px #ff2a6d, 0 0 16px rgba(255, 42, 109, 0.95);
         }
 
-        /* Định vị 6 mặt xúc xắc 3D (nửa chiều rộng = 3.7vh) */
         .face-1 {
-            transform: rotateY(0deg) translateZ(3.7vh);
+            transform: rotateY(0deg) translateZ(3.6vh);
         }
 
         .face-6 {
-            transform: rotateY(180deg) translateZ(3.7vh);
+            transform: rotateY(180deg) translateZ(3.6vh);
         }
 
         .face-2 {
-            transform: rotateY(90deg) translateZ(3.7vh);
+            transform: rotateY(90deg) translateZ(3.6vh);
         }
 
         .face-5 {
-            transform: rotateY(-90deg) translateZ(3.7vh);
+            transform: rotateY(-90deg) translateZ(3.6vh);
         }
 
         .face-3 {
-            transform: rotateX(90deg) translateZ(3.7vh);
+            transform: rotateX(90deg) translateZ(3.6vh);
         }
 
         .face-4 {
-            transform: rotateX(-90deg) translateZ(3.7vh);
+            transform: rotateX(-90deg) translateZ(3.6vh);
         }
 
         .dice-sum-badge {
-            margin-top: 0.7vh;
-            font-size: clamp(13px, 1.75vh, 19px);
+            margin-top: 0.65vh;
+            font-size: clamp(12.5px, 1.7vh, 18.5px);
             font-weight: 900;
             color: #fde047;
-            letter-spacing: 1px;
+            letter-spacing: 0.5px;
             text-shadow: 0 0 10px rgba(253, 224, 71, 0.65);
             z-index: 4;
         }
 
-        /* Hạt bụi phép thuật (Sparkles) */
         .magic-sparkle {
             position: absolute;
             width: 8px;
@@ -465,14 +642,14 @@
             display: flex;
             flex-wrap: wrap;
             justify-content: center;
-            gap: 1.1vh;
-            margin-top: 0.5vh;
+            gap: 1vh;
+            margin-top: 0.4vh;
             z-index: 3;
         }
 
         button {
-            padding: 1.25vh 2.5vh;
-            font-size: clamp(14px, 2.1vh, 22px);
+            padding: 1.2vh 2.3vh;
+            font-size: clamp(13.5px, 2vh, 21px);
             font-weight: 900;
             border: none;
             border-radius: 50px;
@@ -524,35 +701,21 @@
             display: none;
         }
 
-        .sound-toggle-btn {
-            position: absolute;
-            top: 1.1vh;
-            right: 1.1vh;
-            padding: 0.6vh 1.3vh;
-            font-size: clamp(12px, 1.6vh, 16px);
-            background: rgba(15, 5, 36, 0.8);
-            color: #fde047;
-            border: 1.5px solid rgba(253, 224, 71, 0.45);
-            border-radius: 30px;
-            z-index: 6;
-            text-transform: none;
-        }
-
         /* ================= CỘT THÔNG TIN BÊN PHẢI ================= */
         .sidebar {
             height: 98.4vh;
-            width: clamp(340px, 35vw, 500px);
+            width: clamp(350px, 36vw, 520px);
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            gap: 0.9vh;
+            gap: 0.85vh;
             overflow: hidden;
         }
 
         .player-card {
             flex: 1;
             background: rgba(30, 16, 66, 0.92);
-            padding: 1.1vh 1.4vh;
+            padding: 1vh 1.3vh;
             border-radius: 12px;
             border: 2px solid rgba(255, 255, 255, 0.16);
             display: flex;
@@ -577,14 +740,14 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding-bottom: 0.5vh;
+            padding-bottom: 0.45vh;
             border-bottom: 1.5px solid rgba(255, 255, 255, 0.18);
         }
 
         .avatar-info {
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 9px;
             overflow: hidden;
         }
 
@@ -596,26 +759,55 @@
             display: flex;
             justify-content: center;
             align-items: center;
-            padding: 3px;
+            padding: 2px;
             box-shadow: 0 0 12px rgba(255, 255, 255, 0.25);
         }
 
+        .player-name-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
         .player-name-title {
-            font-size: clamp(19px, 2.5vh, 27px);
+            font-size: clamp(18px, 2.35vh, 25px);
             font-weight: 900;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
-            max-width: 210px;
+            max-width: 170px;
+        }
+
+        .ai-badge {
+            background: linear-gradient(135deg, #06b6d4, #6366f1);
+            color: #fff;
+            font-size: 11px;
+            font-weight: 900;
+            padding: 2px 7px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.5);
         }
 
         .player-sub {
-            font-size: clamp(13px, 1.6vh, 17px);
+            font-size: clamp(11.5px, 1.45vh, 15px);
             font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .perk-chip {
+            background: rgba(253, 224, 71, 0.18);
+            color: #fde047;
+            border: 1px solid rgba(253, 224, 71, 0.45);
+            padding: 1px 7px;
+            border-radius: 10px;
+            font-size: clamp(10.5px, 1.3vh, 13.5px);
         }
 
         .money {
-            font-size: clamp(23px, 3.2vh, 36px);
+            font-size: clamp(22px, 3vh, 34px);
             font-weight: 900;
             color: #4ade80;
             text-shadow: 0 0 10px rgba(74, 222, 128, 0.45);
@@ -627,7 +819,7 @@
             display: flex;
             flex-direction: column;
             gap: 5px;
-            margin-top: 0.6vh;
+            margin-top: 0.55vh;
             padding-right: 4px;
         }
 
@@ -641,55 +833,127 @@
         }
 
         .prop-item {
-            background: rgba(15, 5, 36, 0.8);
-            padding: 0.65vh 1.1vh;
+            background: rgba(15, 5, 36, 0.85);
+            padding: 0.55vh 0.9vh;
             border-radius: 8px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            font-size: clamp(15px, 2vh, 21px);
+            gap: 6px;
+            font-size: clamp(13.5px, 1.8vh, 19px);
             font-weight: 800;
             border: 1px solid rgba(255, 255, 255, 0.14);
+        }
+
+        .prop-item.is-mortgaged {
+            opacity: 0.68;
+            border-style: dashed;
+        }
+
+        .prop-actions {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            flex-shrink: 0;
+        }
+
+        .mini-action-btn {
+            padding: 0.38vh 0.85vh;
+            font-size: clamp(11.5px, 1.45vh, 15.5px);
+            border-radius: 16px;
+            text-transform: none;
+            white-space: nowrap;
+        }
+
+        .mortgage-btn {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: #1e1b4b;
+        }
+
+        .redeem-btn {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: #ffffff;
         }
 
         .sell-btn {
             background: linear-gradient(135deg, #ff2a6d, #d90429);
             color: #ffffff;
-            padding: 0.45vh 1.2vh;
-            font-size: clamp(13.5px, 1.75vh, 18.5px);
-            border-radius: 20px;
-            text-transform: none;
-            white-space: nowrap;
         }
 
         .log-box {
-            height: 24vh;
+            height: 23vh;
             background: rgba(15, 5, 36, 0.94);
             border: 2px solid rgba(255, 215, 0, 0.4);
-            padding: 1.1vh 1.4vh;
+            padding: 1vh 1.3vh;
             border-radius: 12px;
             overflow-y: auto;
-            font-size: clamp(15px, 2vh, 21px);
-            line-height: 1.45;
+            font-size: clamp(14px, 1.85vh, 19.5px);
+            line-height: 1.42;
         }
 
         .log-box p {
-            margin-bottom: 7px;
-            padding-bottom: 6px;
+            margin-bottom: 6px;
+            padding-bottom: 5px;
             border-bottom: 1px dashed rgba(255, 255, 255, 0.16);
+        }
+
+        /* ================= HIỆU ỨNG TIỀN BAY & CHỮ SỐ NỔI ================= */
+        .flying-coin {
+            position: fixed;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 35%, #fef08a 0%, #eab308 60%, #a16207 100%);
+            border: 2px solid #ffffff;
+            box-shadow: 0 0 14px #fde047;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 14px;
+            font-weight: 900;
+            color: #78350f;
+            z-index: 2000;
+            pointer-events: none;
+        }
+
+        .floating-money-text {
+            position: fixed;
+            font-size: 24px;
+            font-weight: 900;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.95);
+            z-index: 2001;
+            pointer-events: none;
+            animation: floatUpFade 1.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes floatUpFade {
+            0% {
+                opacity: 0;
+                transform: translateY(10px) scale(0.75);
+            }
+
+            20% {
+                opacity: 1;
+                transform: translateY(-6px) scale(1.15);
+            }
+
+            100% {
+                opacity: 0;
+                transform: translateY(-54px) scale(1);
+            }
         }
 
         /* ================= MODAL CHUNG ================= */
         .modal-overlay {
             position: fixed;
             inset: 0;
-            background: rgba(6, 2, 18, 0.86);
+            background: rgba(6, 2, 18, 0.88);
             backdrop-filter: blur(8px);
             display: none;
             justify-content: center;
             align-items: center;
             z-index: 999;
-            padding: 16px;
+            padding: 14px;
         }
 
         .modal-overlay.show {
@@ -713,12 +977,12 @@
             background: linear-gradient(160deg, #2a1158 0%, #14062e 100%);
             border: 3px solid #ffd700;
             border-radius: 22px;
-            padding: 22px 28px;
-            max-width: 580px;
+            padding: 20px 24px;
+            max-width: 630px;
             width: 100%;
             text-align: center;
             box-shadow: 0 0 45px rgba(255, 215, 0, 0.4), 0 0 80px rgba(255, 0, 127, 0.3);
-            max-height: 95vh;
+            max-height: 96vh;
             overflow-y: auto;
         }
 
@@ -757,15 +1021,15 @@
             border: 3px solid #fde047;
             border-radius: 24px;
             width: 100%;
-            max-width: 440px;
+            max-width: 450px;
             overflow: hidden;
             box-shadow: 0 15px 50px rgba(0, 0, 0, 0.85), 0 0 35px rgba(253, 224, 71, 0.45);
             position: relative;
         }
 
         .dest-banner {
-            padding: 16px 20px;
-            font-size: 24px;
+            padding: 15px 20px;
+            font-size: 23px;
             font-weight: 900;
             color: #ffffff;
             text-shadow: 0 2px 6px rgba(0, 0, 0, 0.75);
@@ -774,39 +1038,39 @@
         }
 
         .dest-body {
-            padding: 20px 24px 16px 24px;
+            padding: 18px 22px 14px 22px;
         }
 
         .dest-badge {
             display: inline-block;
             padding: 5px 14px;
             border-radius: 30px;
-            font-size: 13px;
+            font-size: 12.5px;
             font-weight: 900;
             text-transform: uppercase;
             letter-spacing: 1px;
             background: rgba(253, 224, 71, 0.18);
             color: #fde047;
             border: 1.5px solid rgba(253, 224, 71, 0.45);
-            margin-bottom: 12px;
+            margin-bottom: 10px;
         }
 
         .dest-desc {
-            font-size: 18px;
-            line-height: 1.5;
+            font-size: 17.5px;
+            line-height: 1.48;
             color: #f8fafc;
             font-weight: 700;
-            margin-bottom: 14px;
+            margin-bottom: 12px;
         }
 
         .dest-stats {
             background: rgba(10, 3, 28, 0.75);
             border: 1.5px solid rgba(255, 255, 255, 0.14);
             border-radius: 14px;
-            padding: 12px 16px;
+            padding: 11px 14px;
             display: flex;
             justify-content: space-around;
-            margin-bottom: 14px;
+            margin-bottom: 12px;
         }
 
         .dest-stat-item {
@@ -816,23 +1080,23 @@
         }
 
         .dest-stat-label {
-            font-size: 12.5px;
+            font-size: 12px;
             color: #94a3b8;
             font-weight: 700;
             text-transform: uppercase;
         }
 
         .dest-stat-val {
-            font-size: 20px;
+            font-size: 19px;
             font-weight: 900;
             color: #4ade80;
         }
 
         .dest-footer {
-            padding: 0 24px 16px 24px;
+            padding: 0 22px 15px 22px;
             display: flex;
             flex-direction: column;
-            gap: 10px;
+            gap: 9px;
         }
 
         .dest-timer-wrap {
@@ -869,9 +1133,9 @@
             text-transform: none;
         }
 
-        /* ================= MODAL THIẾT LẬP NGƯỜI CHƠI & CHỌN MÀU ================= */
+        /* ================= MODAL THIẾT LẬP NGƯỜI CHƠI, CHẾ ĐỘ ĐẤU & BIỆT TÀI ================= */
         .setup-title {
-            font-size: clamp(22px, 3.4vh, 34px);
+            font-size: clamp(21px, 3.2vh, 32px);
             font-weight: 900;
             color: #fde047;
             margin-bottom: 4px;
@@ -879,16 +1143,43 @@
         }
 
         .setup-desc {
-            font-size: 14.5px;
+            font-size: 14px;
             color: #cbd5e1;
-            margin-bottom: 14px;
+            margin-bottom: 12px;
+        }
+
+        .mode-selector-bar {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 12px;
+            background: rgba(10, 3, 28, 0.7);
+            padding: 6px;
+            border-radius: 16px;
+            border: 1.5px solid rgba(253, 224, 71, 0.35);
+        }
+
+        .mode-tab-btn {
+            padding: 10px 12px;
+            font-size: 14.5px;
+            border-radius: 12px;
+            background: transparent;
+            color: #cbd5e1;
+            text-transform: none;
+            border: 1.5px solid transparent;
+        }
+
+        .mode-tab-btn.active {
+            background: linear-gradient(135deg, #fde047 0%, #f59e0b 100%);
+            color: #1e1b4b;
+            box-shadow: 0 3px 12px rgba(245, 158, 11, 0.45);
         }
 
         .input-group {
             text-align: left;
-            margin-bottom: 14px;
+            margin-bottom: 12px;
             background: rgba(255, 255, 255, 0.06);
-            padding: 12px 14px;
+            padding: 11px 14px;
             border-radius: 16px;
             border: 2px solid rgba(255, 255, 255, 0.18);
             transition: border-color 0.25s, box-shadow 0.25s;
@@ -897,27 +1188,27 @@
         .setup-player-row {
             display: flex;
             align-items: center;
-            gap: 12px;
-            margin-bottom: 10px;
+            gap: 11px;
+            margin-bottom: 9px;
         }
 
         .preview-avatar-box {
-            width: 56px;
-            height: 56px;
-            min-width: 56px;
+            width: 52px;
+            height: 52px;
+            min-width: 52px;
             border-radius: 50%;
             display: flex;
             justify-content: center;
             align-items: center;
-            padding: 4px;
+            padding: 3px;
             border: 2.5px solid #ffffff;
             box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
             transition: background 0.25s;
         }
 
         .preview-avatar-box svg {
-            width: 46px;
-            height: 46px;
+            width: 44px;
+            height: 44px;
         }
 
         .setup-input-col {
@@ -929,14 +1220,14 @@
             align-items: center;
             justify-content: space-between;
             font-weight: 800;
-            font-size: 15px;
-            margin-bottom: 6px;
+            font-size: 14.5px;
+            margin-bottom: 5px;
             cursor: pointer;
         }
 
         .color-tag-badge {
-            font-size: 12px;
-            padding: 2px 10px;
+            font-size: 11.5px;
+            padding: 2px 9px;
             border-radius: 20px;
             background: rgba(0, 0, 0, 0.45);
             color: #ffffff;
@@ -945,13 +1236,13 @@
 
         .name-input {
             width: 100%;
-            height: 44px;
-            padding: 8px 14px;
+            height: 40px;
+            padding: 7px 12px;
             border-radius: 10px;
             border: 2px solid rgba(255, 255, 255, 0.25);
             background: #0d0420;
             color: #ffffff;
-            font-size: 17px;
+            font-size: 16px;
             font-weight: 800;
             outline: none;
             user-select: text;
@@ -969,21 +1260,22 @@
         }
 
         .color-palette-label {
-            font-size: 12.5px;
+            font-size: 12px;
             color: #cbd5e1;
             font-weight: 700;
-            margin-bottom: 7px;
+            margin-bottom: 6px;
         }
 
         .color-swatches {
             display: flex;
             flex-wrap: wrap;
-            gap: 8px;
+            gap: 7px;
+            margin-bottom: 9px;
         }
 
         .swatch-btn {
-            width: 34px;
-            height: 34px;
+            width: 30px;
+            height: 30px;
             padding: 0;
             border-radius: 50%;
             border: 2.5px solid rgba(255, 255, 255, 0.35);
@@ -1002,13 +1294,13 @@
         .swatch-btn.selected {
             border: 3px solid #ffffff;
             transform: scale(1.16);
-            box-shadow: 0 0 14px #ffffff;
+            box-shadow: 0 0 12px #ffffff;
         }
 
         .swatch-btn.selected::after {
             content: '✓';
             color: #ffffff;
-            font-size: 16px;
+            font-size: 15px;
             font-weight: 900;
             text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
         }
@@ -1022,18 +1314,73 @@
         .swatch-btn.taken::after {
             content: '✕';
             color: #ffffff;
+            font-size: 12px;
+            font-weight: 900;
+        }
+
+        /* Chọn biệt tài nhân vật */
+        .perk-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 6px;
+        }
+
+        .perk-option-btn {
+            padding: 7px 9px;
+            border-radius: 10px;
+            background: rgba(13, 4, 32, 0.85);
+            border: 1.5px solid rgba(255, 255, 255, 0.18);
+            color: #e2e8f0;
+            text-align: left;
+            text-transform: none;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .perk-option-btn.selected {
+            border-color: #fde047;
+            background: rgba(253, 224, 71, 0.18);
+            box-shadow: 0 0 10px rgba(253, 224, 71, 0.3);
+        }
+
+        .perk-opt-title {
             font-size: 13px;
             font-weight: 900;
+            color: #fde047;
+        }
+
+        .perk-opt-desc {
+            font-size: 11px;
+            font-weight: 600;
+            color: #cbd5e1;
+            line-height: 1.25;
+        }
+
+        .setup-actions-row {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 6px;
         }
 
         .start-game-btn {
             width: 100%;
-            margin-top: 6px;
-            padding: 14px;
-            font-size: 19px;
+            padding: 13px;
+            font-size: 18.5px;
             background: linear-gradient(135deg, #00f5a0 0%, #00d9f5 100%);
             color: #090214;
             box-shadow: 0 4px 20px rgba(0, 245, 160, 0.5);
+        }
+
+        .resume-game-btn {
+            width: 100%;
+            padding: 11px;
+            font-size: 16.5px;
+            background: linear-gradient(135deg, #fde047 0%, #f97316 100%);
+            color: #1e1b4b;
+            box-shadow: 0 4px 16px rgba(249, 115, 22, 0.45);
+            display: none;
         }
 
         /* ================= MODAL CHIẾC NÓN KỲ DIỆU ================= */
@@ -1150,10 +1497,20 @@
             box-shadow: 0 4px 20px rgba(0, 245, 160, 0.6);
         }
 
-        /* ================= MODAL CHIẾN THẮNG ================= */
+        /* ================= PHÁO GIẤY & MODAL CHIẾN THẮNG ================= */
+        #confetti-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 1500;
+        }
+
         .win-trophy {
             font-size: 64px;
             margin-bottom: 8px;
+            animation: bouncePawn 1s infinite ease-in-out;
         }
 
         .win-title {
@@ -1183,13 +1540,13 @@
                 justify-content: flex-start;
                 align-items: center;
                 gap: 12px;
-                padding: 8px 6px 24px 6px;
+                padding: 8px 6px 28px 6px;
             }
 
             .board {
-                width: 96vw;
-                height: 96vw;
-                min-width: 96vw;
+                width: 97vw;
+                height: 97vw;
+                min-width: 97vw;
                 max-width: 560px;
                 max-height: 560px;
                 gap: 1.5px;
@@ -1200,196 +1557,411 @@
             .cell {
                 padding: 1px;
                 border-radius: 3px;
-                font-size: clamp(7.5px, 2.05vw, 12px);
+                font-size: clamp(7px, 1.95vw, 11.5px);
+                overflow: hidden;
             }
 
             .corner {
-                font-size: clamp(8px, 2.25vw, 13px);
+                font-size: clamp(7.5px, 2.1vw, 12.5px);
             }
 
             .color-bar {
-                height: clamp(8px, 2.4vw, 13px);
-                min-height: 8px;
-                font-size: clamp(7px, 1.9vw, 11px);
+                height: clamp(7px, 2.1vw, 12px);
+                min-height: 7px;
+                font-size: clamp(6.5px, 1.75vw, 10.5px);
+            }
+
+            .cell-name {
+                -webkit-line-clamp: 1;
+                line-height: 1.05;
             }
 
             .price {
-                font-size: clamp(7px, 1.95vw, 11px);
+                font-size: clamp(6.5px, 1.8vw, 10.5px);
+                line-height: 1;
             }
 
+            /* Tối ưu khu vực quân cờ trên điện thoại: không tràn ô và không đè nhau */
             .tokens {
-                height: clamp(18px, 4.8vw, 28px);
+                display: flex;
+                justify-content: center;
+                align-items: flex-end;
+                width: 100%;
+                height: clamp(15px, 4.1vw, 24px);
                 gap: 1px;
+                overflow: visible;
+            }
+
+            .human-pawn {
+                flex-shrink: 1;
+                min-width: 0;
             }
 
             .human-pawn svg {
-                width: clamp(18px, 4.8vw, 28px);
-                height: clamp(18px, 4.8vw, 28px);
+                width: clamp(14px, 3.8vw, 23px);
+                height: clamp(14px, 3.8vw, 23px);
             }
 
+            /* Khi có 2 nhân vật đứng cùng 1 ô trên điện thoại: tự thu nhỏ & xếp gọn cạnh nhau */
+            .tokens:has(.human-pawn:nth-child(2)) {
+                gap: 0px;
+            }
+
+            .tokens:has(.human-pawn:nth-child(2)) .human-pawn {
+                width: 48%;
+                max-width: 18px;
+            }
+
+            .tokens:has(.human-pawn:nth-child(2)) .human-pawn svg {
+                width: 100%;
+                max-width: 17px;
+                height: auto;
+                max-height: 17px;
+            }
+
+            /* Khu vực trung tâm bàn cờ gọn gàng, tách bạch các nút điều khiển */
             .center-area {
-                padding: 6px;
+                padding: 4px 6px;
                 border-radius: 8px;
+                justify-content: space-between;
+            }
+
+            .center-top-controls {
+                position: static;
+                width: 100%;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 4px;
+                margin-bottom: 1px;
+            }
+
+            .mini-pill-btn {
+                padding: 3px 7px;
+                font-size: clamp(9px, 2.3vw, 11.5px);
+                white-space: nowrap;
             }
 
             .game-title {
-                font-size: clamp(15px, 4.3vw, 26px);
-                letter-spacing: 1px;
+                font-size: clamp(13px, 3.8vw, 22px);
+                letter-spacing: 0.5px;
+                margin-top: 0;
+                line-height: 1.1;
             }
 
             .turn-pill {
-                margin-top: 4px;
-                padding: 4px 12px;
-                font-size: clamp(11px, 3vw, 17px);
-                gap: 6px;
+                margin-top: 2px;
+                padding: 2px 8px;
+                font-size: clamp(10px, 2.6vw, 14.5px);
+                gap: 4px;
+                max-width: 96%;
+            }
+
+            #turn-text {
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                max-width: 42vw;
+            }
+
+            .double-streak-badge {
+                font-size: 9.5px;
+                padding: 1px 6px;
             }
 
             .mystic-altar {
-                margin: 5px 0;
-                padding: 6px 16px;
-                border-radius: 14px;
+                margin: 2px 0;
+                padding: 4px 12px;
+                border-radius: 12px;
+                border-width: 1.5px;
+            }
+
+            .arcane-rune-circle {
+                width: 24vw;
+                height: 24vw;
+            }
+
+            .dice-stage {
+                gap: 12px;
+                padding: 2px 0;
             }
 
             .dice-3d-wrap {
-                width: clamp(34px, 9.5vw, 48px);
-                height: clamp(34px, 9.5vw, 48px);
-                min-width: 34px;
-                min-height: 34px;
+                width: clamp(28px, 7.8vw, 42px);
+                height: clamp(28px, 7.8vw, 42px);
+                min-width: 28px;
+                min-height: 28px;
             }
 
             .face-1 {
-                transform: rotateY(0deg) translateZ(clamp(17px, 4.75vw, 24px));
+                transform: rotateY(0deg) translateZ(clamp(14px, 3.9vw, 21px));
             }
 
             .face-6 {
-                transform: rotateY(180deg) translateZ(clamp(17px, 4.75vw, 24px));
+                transform: rotateY(180deg) translateZ(clamp(14px, 3.9vw, 21px));
             }
 
             .face-2 {
-                transform: rotateY(90deg) translateZ(clamp(17px, 4.75vw, 24px));
+                transform: rotateY(90deg) translateZ(clamp(14px, 3.9vw, 21px));
             }
 
             .face-5 {
-                transform: rotateY(-90deg) translateZ(clamp(17px, 4.75vw, 24px));
+                transform: rotateY(-90deg) translateZ(clamp(14px, 3.9vw, 21px));
             }
 
             .face-3 {
-                transform: rotateX(90deg) translateZ(clamp(17px, 4.75vw, 24px));
+                transform: rotateX(90deg) translateZ(clamp(14px, 3.9vw, 21px));
             }
 
             .face-4 {
-                transform: rotateX(-90deg) translateZ(clamp(17px, 4.75vw, 24px));
+                transform: rotateX(-90deg) translateZ(clamp(14px, 3.9vw, 21px));
             }
 
             .dice-face {
-                border-radius: 8px;
+                border-radius: 7px;
                 border-width: 1.5px;
             }
 
             .dice-sum-badge {
-                font-size: clamp(10px, 2.5vw, 14px);
-                margin-top: 3px;
+                font-size: clamp(9px, 2.3vw, 12.5px);
+                margin-top: 2px;
+                line-height: 1.15;
             }
 
             .btn-group {
-                gap: 5px;
-                margin-top: 2px;
+                gap: 4px;
+                margin-top: 1px;
+                width: 100%;
             }
 
             button {
-                padding: 7px 12px;
-                font-size: clamp(10.5px, 2.8vw, 14px);
+                padding: 6px 10px;
+                font-size: clamp(9.5px, 2.5vw, 13px);
                 touch-action: manipulation;
-            }
-
-            .sound-toggle-btn {
-                top: 4px;
-                right: 4px;
-                padding: 3px 8px;
-                font-size: 11px;
             }
 
             .center-tip-text {
                 display: none;
             }
 
+            /* Thanh trạng thái 2 người chơi xếp dọc rõ ràng, chống đè chữ */
             .sidebar {
+                display: flex;
+                flex-direction: column;
                 height: auto;
-                width: 96vw;
+                width: 97vw;
                 max-width: 560px;
-                gap: 10px;
+                gap: 12px;
                 overflow: visible;
             }
 
             .player-card {
                 flex: none;
-                padding: 10px 12px;
+                width: 100%;
+                padding: 11px 12px;
+                overflow: visible;
+            }
+
+            .player-header {
+                gap: 8px;
+                align-items: center;
+                padding-bottom: 8px;
+            }
+
+            .avatar-info {
+                flex: 1;
+                min-width: 0;
+                gap: 8px;
             }
 
             .avatar-circle {
-                width: 38px;
-                height: 38px;
-                min-width: 38px;
+                width: 40px;
+                height: 40px;
+                min-width: 40px;
+            }
+
+            .avatar-info>div:last-child {
+                flex: 1;
+                min-width: 0;
+            }
+
+            .player-name-row {
+                width: 100%;
             }
 
             .player-name-title {
-                font-size: 18px;
-                max-width: 175px;
+                font-size: 16.5px;
+                max-width: 100%;
+                display: block;
             }
 
             .player-sub {
-                font-size: 12px;
+                font-size: 11.5px;
+                gap: 4px;
+                margin-top: 2px;
+            }
+
+            .perk-chip {
+                font-size: 10.5px;
+                padding: 1px 6px;
             }
 
             .money {
-                font-size: 22px;
+                font-size: 20px;
+                flex-shrink: 0;
+                margin-left: 4px;
             }
 
             .prop-list {
-                max-height: 150px;
+                max-height: 185px;
                 margin-top: 8px;
+                gap: 6px;
             }
 
             .prop-item {
-                padding: 7px 10px;
-                font-size: 14px;
+                padding: 8px 9px;
+                font-size: 13.5px;
+                flex-wrap: wrap;
+                gap: 6px;
             }
 
-            .sell-btn {
-                padding: 6px 12px;
-                font-size: 13px;
+            .prop-item>span:first-child {
+                flex: 1 1 130px;
+                min-width: 0;
+            }
+
+            .prop-actions {
+                margin-left: auto;
+                gap: 5px;
+            }
+
+            .mini-action-btn {
+                padding: 6px 10px;
+                font-size: 12px;
+                min-height: 30px;
             }
 
             .log-box {
-                height: 165px;
+                height: 170px;
                 padding: 10px 12px;
-                font-size: 14px;
+                font-size: 13.5px;
+            }
+
+            /* Modal Khởi Tạo & Chiếc Nón Kỳ Diệu tối ưu cho màn hình hẹp */
+            .modal-overlay {
+                padding: 8px;
+                align-items: center;
             }
 
             .modal-card {
-                padding: 16px 14px;
+                padding: 14px 12px;
                 border-radius: 16px;
+                max-height: 92dvh;
+                overflow-y: auto;
             }
 
             .setup-title {
-                font-size: 21px;
+                font-size: 19px;
+            }
+
+            .setup-desc {
+                font-size: 12.5px;
+                margin-bottom: 10px;
+            }
+
+            .mode-selector-bar {
+                grid-template-columns: 1fr;
+                gap: 6px;
+                padding: 5px;
+            }
+
+            .mode-tab-btn {
+                padding: 9px 10px;
+                font-size: 13.5px;
+            }
+
+            .input-group {
+                padding: 10px;
+                margin-bottom: 10px;
+            }
+
+            .setup-player-row {
+                gap: 9px;
+            }
+
+            .preview-avatar-box {
+                width: 44px;
+                height: 44px;
+                min-width: 44px;
+            }
+
+            .preview-avatar-box svg {
+                width: 36px;
+                height: 36px;
+            }
+
+            .input-group label {
+                font-size: 13px;
+                flex-wrap: wrap;
+                gap: 4px;
+            }
+
+            .name-input {
+                height: 38px;
+                font-size: 15px;
             }
 
             .swatch-btn {
-                width: 30px;
-                height: 30px;
+                width: 28px;
+                height: 28px;
+            }
+
+            .perk-grid {
+                grid-template-columns: 1fr;
+                gap: 6px;
+            }
+
+            .perk-option-btn {
+                padding: 8px 10px;
+            }
+
+            .start-game-btn {
+                padding: 12px;
+                font-size: 16px;
+            }
+
+            .resume-game-btn {
+                padding: 10px;
+                font-size: 13.5px;
+            }
+
+            .wheel-stage {
+                width: min(72vw, 270px);
+                height: min(72vw, 270px);
             }
         }
     </style>
 </head>
 
-<body>
+<body class="time-day">
 
-    <!-- POPUP THIẾT LẬP NGƯỜI CHƠI: NHẬP TÊN & TỰ CHỌN MÀU ĐẠI DIỆN -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- POPUP THIẾT LẬP NGƯỜI CHƠI, CHẾ ĐỘ ĐẤU, MÀU SẮC & BIỆT TÀI -->
     <div class="modal-overlay show" id="setup-modal">
         <div class="modal-card">
-            <div class="setup-title">✨ THIẾT LẬP TỶ PHÚ ✨</div>
-            <p class="setup-desc">Nhập biệt danh và chọn màu sắc đại diện cho từng nhân vật</p>
+            <div class="setup-title">✨ ĐẠI CHIẾN CỜ TỶ PHÚ ✨</div>
+            <p class="setup-desc">Chọn chế độ đấu, biệt danh, màu đại diện và biệt tài chiến thuật</p>
+
+            <!-- Chọn chế độ chơi -->
+            <div class="mode-selector-bar">
+                <button type="button" class="mode-tab-btn active" id="mode-pvp-btn" onclick="selectGameMode('pvp')">
+                    👥 Chơi 2 Người (PvP)
+                </button>
+                <button type="button" class="mode-tab-btn" id="mode-ai-btn" onclick="selectGameMode('ai')">
+                    🤖 Đấu Với Máy AI
+                </button>
+            </div>
 
             <!-- Người chơi 1 -->
             <div class="input-group" id="setup-box-p1">
@@ -1405,15 +1977,17 @@
                 </div>
                 <div class="color-palette-label">🎨 Chọn màu áo & lãnh thổ:</div>
                 <div class="color-swatches" id="swatches-p1"></div>
+                <div class="color-palette-label">⚡ Chọn Biệt Tài Nhân Vật:</div>
+                <div class="perk-grid" id="perks-p1"></div>
             </div>
 
-            <!-- Người chơi 2 -->
+            <!-- Người chơi 2 / Máy AI -->
             <div class="input-group" id="setup-box-p2">
                 <div class="setup-player-row">
                     <div class="preview-avatar-box" id="preview-avatar-p2"></div>
                     <div class="setup-input-col">
                         <label id="label-p2">
-                            <span>👤 Người chơi 2</span>
+                            <span id="p2-setup-title">👤 Người chơi 2</span>
                             <span class="color-tag-badge" id="badge-color-p2">Xanh Sapphire</span>
                         </label>
                         <div id="slot-input-p2"></div>
@@ -1421,13 +1995,20 @@
                 </div>
                 <div class="color-palette-label">🎨 Chọn màu áo & lãnh thổ:</div>
                 <div class="color-swatches" id="swatches-p2"></div>
+                <div class="color-palette-label">⚡ Chọn Biệt Tài Nhân Vật:</div>
+                <div class="perk-grid" id="perks-p2"></div>
             </div>
 
-            <button type="button" class="start-game-btn" onclick="startGameWithNames()">🚀 BẮT ĐẦU VÁN ĐẤU</button>
+            <div class="setup-actions-row">
+                <button type="button" class="start-game-btn" onclick="startGameWithNames()">🚀 BẮT ĐẦU VÁN MỚI</button>
+                <button type="button" class="resume-game-btn" id="resume-save-btn" onclick="resumeSavedGame()">
+                    💾 TIẾP TỤC VÁN DỞ ĐÃ LƯU
+                </button>
+            </div>
         </div>
     </div>
 
-    <!-- POPUP THÔNG BÁO 3 GIÂY KHI DỪNG CHÂN TẠI MỖI Ô -->
+    <!-- POPUP THÔNG BÁO 5 GIÂY KHI DỪNG CHÂN TẠI MỖI Ô -->
     <div class="dest-overlay" id="dest-popup-overlay">
         <div class="dest-card" id="dest-card">
             <div class="dest-banner" id="dest-banner">📍 ĐỊA DANH</div>
@@ -1441,7 +2022,7 @@
                     <div class="dest-timer-bar" id="dest-timer-bar"></div>
                 </div>
                 <div class="dest-close-hint">
-                    <span id="dest-countdown-text">⏳ Tự động đóng sau 3.0s...</span>
+                    <span id="dest-countdown-text">⏳ Tự động đóng sau 5.0s...</span>
                     <button type="button" class="dest-skip-btn" onclick="closeDestinationPopup()">Tiếp tục ngay
                         ⏭️</button>
                 </div>
@@ -1478,7 +2059,7 @@
             <div class="win-trophy">👑</div>
             <div class="win-title">KẾT THÚC VÁN ĐẤU!</div>
             <div class="win-msg" id="winner-message"></div>
-            <button type="button" class="start-game-btn" onclick="location.reload()">🔄 CHƠI VÁN MỚI</button>
+            <button type="button" class="start-game-btn" onclick="resetAndReload()">🔄 CHƠI VÁN MỚI</button>
         </div>
     </div>
 
@@ -1486,14 +2067,20 @@
     <div class="board" id="board">
         <div class="center-area" id="center-area">
             <div class="arcane-bg-ring"></div>
-            <button type="button" class="sound-toggle-btn" id="sound-toggle-btn" onclick="toggleSound()">🔊 Âm thanh:
-                Bật</button>
+
+            <div class="center-top-controls">
+                <button type="button" class="mini-pill-btn" id="time-cycle-btn" onclick="cycleTimeOfDay(true)">☀️ Ban
+                    Ngày</button>
+                <button type="button" class="mini-pill-btn" id="sound-toggle-btn" onclick="toggleSound()">🔊 Âm thanh:
+                    Bật</button>
+            </div>
 
             <div class="game-title">✨ CỜ TỶ PHÚ ✨</div>
 
             <div class="turn-pill" id="turn-indicator">
                 <span id="turn-avatar"></span>
                 <span id="turn-text">Lượt của: Người A</span>
+                <span class="double-streak-badge" id="double-streak-badge">🔥 Đôi x1</span>
             </div>
 
             <!-- BỆ NĂNG LƯỢNG XÚC XẮC 3D HUYỀN BÍ -->
@@ -1518,8 +2105,8 @@
             </div>
 
             <p class="center-tip-text"
-                style="font-size: clamp(13px, 1.7vh, 18px); color: #fde047; margin-top: 1.1vh; font-weight: 800; z-index: 3;">
-                💡 Hết tiền? Bấm <b>"Bán +$..."</b> bên phải để thu hồi 50% vốn!
+                style="font-size: clamp(12px, 1.55vh, 17px); color: #fde047; margin-top: 0.9vh; font-weight: 800; z-index: 3;">
+                💡 Tung đôi được đi tiếp (3 lần liên tiếp vào tù!) • Đủ bộ màu x2 tiền thuê!
             </p>
         </div>
     </div>
@@ -1531,14 +2118,19 @@
                 <div class="avatar-info">
                     <div class="avatar-circle" id="p1-header-icon"></div>
                     <div>
-                        <div class="player-name-title" id="p1-display-name">Người A</div>
-                        <div class="player-sub" id="p1-team-label">Đội Đỏ Ruby</div>
+                        <div class="player-name-row">
+                            <span class="player-name-title" id="p1-display-name">Người A</span>
+                        </div>
+                        <div class="player-sub">
+                            <span id="p1-team-label">Đội Đỏ Ruby</span>
+                            <span class="perk-chip" id="p1-perk-badge">💼 Nhà Đầu Tư</span>
+                        </div>
                     </div>
                 </div>
                 <span class="money" id="p1-money">$1500</span>
             </div>
             <div class="prop-list" id="p1-props">
-                <span style="font-size:1.8vh; color:#cbd5e1;">Chưa sở hữu bất động sản</span>
+                <span style="font-size:1.7vh; color:#cbd5e1;">Chưa sở hữu bất động sản</span>
             </div>
         </div>
 
@@ -1547,23 +2139,31 @@
                 <div class="avatar-info">
                     <div class="avatar-circle" id="p2-header-icon"></div>
                     <div>
-                        <div class="player-name-title" id="p2-display-name">Người B</div>
-                        <div class="player-sub" id="p2-team-label">Đội Xanh Sapphire</div>
+                        <div class="player-name-row">
+                            <span class="player-name-title" id="p2-display-name">Người B</span>
+                            <span class="ai-badge" id="p2-ai-tag" style="display:none;">🤖 AI</span>
+                        </div>
+                        <div class="player-sub">
+                            <span id="p2-team-label">Đội Xanh Sapphire</span>
+                            <span class="perk-chip" id="p2-perk-badge">🏗️ Kiến Trúc Sư</span>
+                        </div>
                     </div>
                 </div>
                 <span class="money" id="p2-money">$1500</span>
             </div>
             <div class="prop-list" id="p2-props">
-                <span style="font-size:1.8vh; color:#cbd5e1;">Chưa sở hữu bất động sản</span>
+                <span style="font-size:1.7vh; color:#cbd5e1;">Chưa sở hữu bất động sản</span>
             </div>
         </div>
 
         <div class="log-box" id="game-log">
-            <p>✨ Chào mừng đến với <b>Cờ Tỷ Phú Huyền Bí</b>!</p>
+            <p>✨ Chào mừng đến với <b>Đại Chiến Cờ Tỷ Phú</b>!</p>
         </div>
     </div>
 
     <script>
+        const SAVE_STORAGE_KEY = "co_ty_phu_mystic_save_v2";
+
         /* ================= HỆ THỐNG ÂM THANH TỔNG HỢP WEB AUDIO API ================= */
         let audioCtx = null;
         let soundEnabled = true;
@@ -1609,7 +2209,6 @@
         function playDiceShakeSound() {
             const ctx = ensureAudio();
             if (!ctx) return;
-            // Tiếng lắc xúc xắc huyền bí & va chạm cốc cốc
             for (let i = 0; i < 8; i++) {
                 const delay = i * 0.13;
                 const f = 180 + Math.random() * 240;
@@ -1618,10 +2217,14 @@
             }
         }
 
-        function playDiceLandSound() {
+        function playDiceLandSound(isDouble = false) {
             playTone(330, "triangle", 0.18, 0.22, 0);
             playTone(660, "sine", 0.35, 0.16, 0.04);
             playTone(990, "sine", 0.45, 0.1, 0.08);
+            if (isDouble) {
+                playTone(1174.66, "sine", 0.35, 0.18, 0.16);
+                playTone(1567.98, "sine", 0.45, 0.18, 0.25);
+            }
         }
 
         function playStepSound(stepIndex) {
@@ -1653,7 +2256,159 @@
             playTone(720, "triangle", 0.045, 0.1, 0);
         }
 
-        /* ================= BẢNG MÀU ĐẠI DIỆN CHO NGƯỜI CHƠI TỰ CHỌN ================= */
+        /* ================= CHU KỲ NGÀY / HOÀNG HÔN / ĐÊM NEON ================= */
+        const TIME_PHASES = [
+            { id: "day", className: "time-day", label: "☀️ Ban Ngày" },
+            { id: "sunset", className: "time-sunset", label: "🌇 Hoàng Hôn" },
+            { id: "night", className: "time-night", label: "🌙 Đêm Neon" }
+        ];
+        let currentTimeIdx = 0;
+        let totalTurnsPlayed = 0;
+
+        function cycleTimeOfDay(manual = false) {
+            currentTimeIdx = (currentTimeIdx + 1) % TIME_PHASES.length;
+            applyTimeOfDay();
+            if (manual) {
+                playTone(620, "sine", 0.12, 0.1);
+                saveGameState();
+            }
+        }
+
+        function applyTimeOfDay() {
+            const phase = TIME_PHASES[currentTimeIdx];
+            document.body.classList.remove("time-day", "time-sunset", "time-night");
+            document.body.classList.add(phase.className);
+            document.getElementById("time-cycle-btn").innerText = phase.label;
+        }
+
+        /* ================= HIỆU ỨNG RUNG MÀN HÌNH, TIỀN BAY & PHÁO GIẤY ================= */
+        function triggerScreenShake() {
+            const board = document.getElementById("board");
+            board.classList.remove("shake-effect");
+            void board.offsetWidth;
+            board.classList.add("shake-effect");
+            setTimeout(() => board.classList.remove("shake-effect"), 600);
+        }
+
+        function animateMoneyTransfer(fromPlayerId, toPlayerId, amount) {
+            if (!amount || amount <= 0) return;
+
+            const getAnchorRect = (pid) => {
+                if (pid === 0) return document.getElementById("p1-money").getBoundingClientRect();
+                if (pid === 1) return document.getElementById("p2-money").getBoundingClientRect();
+                return document.getElementById("mystic-altar").getBoundingClientRect();
+            };
+
+            const startRect = getAnchorRect(fromPlayerId);
+            const endRect = getAnchorRect(toPlayerId);
+
+            const sx = startRect.left + startRect.width / 2;
+            const sy = startRect.top + startRect.height / 2;
+            const ex = endRect.left + endRect.width / 2;
+            const ey = endRect.top + endRect.height / 2;
+
+            // Chữ số nổi tại điểm nhận và điểm trừ
+            if (fromPlayerId === 0 || fromPlayerId === 1) {
+                spawnFloatingText(sx, sy, `-$${amount}`, "#fb7185");
+            }
+            if (toPlayerId === 0 || toPlayerId === 1) {
+                setTimeout(() => {
+                    spawnFloatingText(ex, ey, `+$${amount}`, "#4ade80");
+                }, 260);
+            }
+
+            // 8 đồng xu vàng bay theo đường cong Parabol
+            const coinCount = Math.min(10, Math.max(5, Math.ceil(amount / 45)));
+            for (let i = 0; i < coinCount; i++) {
+                const coin = document.createElement("div");
+                coin.className = "flying-coin";
+                coin.innerText = "$";
+                document.body.appendChild(coin);
+
+                const delay = i * 55;
+                const duration = 680;
+                const arcHeight = -70 - Math.random() * 55;
+                const spreadX = (Math.random() - 0.5) * 24;
+
+                setTimeout(() => {
+                    const startT = performance.now();
+                    function stepCoin(now) {
+                        const t = Math.min(1, (now - startT) / duration);
+                        const ease = 1 - Math.pow(1 - t, 3);
+                        const curX = sx + (ex - sx) * ease + Math.sin(t * Math.PI) * spreadX;
+                        const curY = sy + (ey - sy) * ease + Math.sin(t * Math.PI) * arcHeight;
+                        coin.style.left = `${curX - 13}px`;
+                        coin.style.top = `${curY - 13}px`;
+                        coin.style.transform = `scale(${1 + Math.sin(t * Math.PI) * 0.3}) rotate(${t * 540}deg)`;
+
+                        if (t < 1) {
+                            requestAnimationFrame(stepCoin);
+                        } else {
+                            coin.remove();
+                        }
+                    }
+                    requestAnimationFrame(stepCoin);
+                }, delay);
+            }
+        }
+
+        function spawnFloatingText(x, y, text, color) {
+            const el = document.createElement("div");
+            el.className = "floating-money-text";
+            el.innerText = text;
+            el.style.color = color;
+            el.style.left = `${x - 32}px`;
+            el.style.top = `${y - 16}px`;
+            document.body.appendChild(el);
+            setTimeout(() => el.remove(), 1500);
+        }
+
+        function launchConfetti() {
+            const canvas = document.getElementById("confetti-canvas");
+            const ctx = canvas.getContext("2d");
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const colors = ["#fde047", "#ff2a6d", "#00f5a0", "#38bdf8", "#c084fc", "#f97316"];
+            const pieces = Array.from({ length: 140 }, () => ({
+                x: Math.random() * canvas.width,
+                y: -20 - Math.random() * canvas.height * 0.6,
+                w: 8 + Math.random() * 8,
+                h: 5 + Math.random() * 6,
+                color: colors[Math.floor(Math.random() * colors.length)],
+                vx: (Math.random() - 0.5) * 4,
+                vy: 2.5 + Math.random() * 4.5,
+                rot: Math.random() * 360,
+                vrot: (Math.random() - 0.5) * 10
+            }));
+
+            let frames = 0;
+            function drawConfetti() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                pieces.forEach(p => {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.rot += p.vrot;
+                    if (p.y > canvas.height + 20) p.y = -15;
+
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate((p.rot * Math.PI) / 180);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                    ctx.restore();
+                });
+                frames++;
+                if (frames < 360) {
+                    requestAnimationFrame(drawConfetti);
+                } else {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                }
+            }
+            requestAnimationFrame(drawConfetti);
+        }
+
+        /* ================= BẢNG MÀU & BIỆT TÀI NHÂN VẬT ================= */
         const COLOR_PALETTE = [
             { id: "ruby", name: "Đỏ Ruby", main: "#ff2a6d", light: "#ff7597", dark: "#9f1239", glow: "rgba(255, 42, 109, 0.65)", bgSoft: "rgba(255, 42, 109, 0.18)" },
             { id: "sapphire", name: "Xanh Sapphire", main: "#0284c7", light: "#38bdf8", dark: "#075985", glow: "rgba(2, 132, 199, 0.65)", bgSoft: "rgba(2, 132, 199, 0.18)" },
@@ -1667,15 +2422,39 @@
             { id: "lime", name: "Xanh Chanh Tươi", main: "#65a30d", light: "#bef264", dark: "#365314", glow: "rgba(101, 163, 13, 0.65)", bgSoft: "rgba(101, 163, 13, 0.18)" }
         ];
 
-        /* ================= DỮ LIỆU NGƯỜI CHƠI ================= */
+        const PERK_LIST = [
+            { id: "investor", icon: "💼", name: "Nhà Đầu Tư", desc: "Giảm 10% giá mua mọi bất động sản" },
+            { id: "architect", icon: "🏗️", name: "Kiến Trúc Sư", desc: "Giảm 15% chi phí xây nhà & khách sạn" },
+            { id: "merchant", icon: "💰", name: "Thương Gia", desc: "Nhận +$250 (thêm $50) khi qua BẮT ĐẦU" },
+            { id: "lucky", icon: "🍀", name: "May Mắn", desc: "+25% thưởng Nón Kỳ Diệu & giảm 20% thuế" }
+        ];
+
+        let gameMode = "pvp"; // "pvp" | "ai"
+
         const players = [
-            { id: 0, name: "Người A", initial: "A", colorObj: COLOR_PALETTE[0], money: 1500, pos: 0, inJail: false },
-            { id: 1, name: "Người B", initial: "B", colorObj: COLOR_PALETTE[1], money: 1500, pos: 0, inJail: false }
+            { id: 0, name: "Người A", initial: "A", colorObj: COLOR_PALETTE[0], perkId: "investor", isAI: false, money: 1500, pos: 0, inJail: false, mood: "normal" },
+            { id: 1, name: "Người B", initial: "B", colorObj: COLOR_PALETTE[1], perkId: "architect", isAI: false, money: 1500, pos: 0, inJail: false, mood: "normal" }
         ];
 
         let p1InputEl = null;
         let p2InputEl = null;
         let isBusyTurn = false;
+        let lastDiceTotal = 0;
+        let consecutiveDoubles = 0;
+
+        function getPlayerPerk(p) {
+            return PERK_LIST.find(pk => pk.id === p.perkId) || PERK_LIST[0];
+        }
+
+        function getBuyPrice(p, cell) {
+            const base = cell.price;
+            return p.perkId === "investor" ? Math.round(base * 0.9) : base;
+        }
+
+        function getBuildCost(p, cell) {
+            const base = cell.houseCost;
+            return p.perkId === "architect" ? Math.round(base * 0.85) : base;
+        }
 
         function extractInitial(fullName, fallbackChar) {
             const trimmed = (fullName || "").trim();
@@ -1685,23 +2464,84 @@
             return Array.from(targetWord)[0].toUpperCase();
         }
 
-        // Tạo SVG nhân vật với màu áo động theo lựa chọn của người chơi
-        function getHumanSVG(playerId, initialChar, customColorObj = null) {
+        // Tạo SVG nhân vật có BIỂU CẢM ĐỘNG (Hào hứng / Lo lắng / Ở tù / Bình thường)
+        function getHumanSVG(playerId, initialChar, customColorObj = null, customMood = null) {
             const p = players[playerId];
             const cObj = customColorObj || p.colorObj;
             const letter = (initialChar || p.initial || (playerId === 0 ? "A" : "B")).toUpperCase();
             const hairColor = playerId === 0 ? "#451A03" : "#1E1B4B";
             const skinColor = playerId === 0 ? "#FDBA74" : "#FDE68A";
 
+            // Xác định tâm trạng hiện tại của nhân vật
+            let mood = customMood || p.mood || "normal";
+            if (!customMood && p) {
+                if (p.inJail) mood = "jail";
+                else if (p.money < 250) mood = "worried";
+            }
+
+            let faceSvg = "";
+            if (mood === "happy") {
+                // Mắt cười cong và miệng cười rạng rỡ
+                faceSvg = `
+                    <path d="M25 18Q27.5 14.5 30 18" stroke="#1E293B" stroke-width="2.2" stroke-linecap="round"/>
+                    <path d="M34 18Q36.5 14.5 39 18" stroke="#1E293B" stroke-width="2.2" stroke-linecap="round"/>
+                    <path d="M27 22.5Q32 28.5 37 22.5Z" fill="#EF4444" stroke="#7F1D1D" stroke-width="1.5"/>
+                `;
+            } else if (mood === "worried" || mood === "jail") {
+                // Mắt tròn lo âu, miệng mếu & giọt mồ hôi
+                faceSvg = `
+                    <circle cx="27.5" cy="18" r="2.2" fill="#1E293B"/>
+                    <circle cx="36.5" cy="18" r="2.2" fill="#1E293B"/>
+                    <path d="M25 14L29.5 15.5" stroke="#1E293B" stroke-width="1.8" stroke-linecap="round"/>
+                    <path d="M39 14L34.5 15.5" stroke="#1E293B" stroke-width="1.8" stroke-linecap="round"/>
+                    <path d="M28 25.5Q32 21.5 36 25.5" stroke="#9A3412" stroke-width="2.2" stroke-linecap="round"/>
+                    <path d="M43 13C43 13 45.5 16.5 45.5 18C45.5 19.4 44.4 20.5 43 20.5C41.6 20.5 40.5 19.4 40.5 18C40.5 16.5 43 13 43 13Z" fill="#38BDF8"/>
+                `;
+            } else {
+                // Biểu cảm tự tin bình thường
+                faceSvg = `
+                    <circle cx="27.5" cy="18" r="2" fill="#1E293B"/>
+                    <circle cx="36.5" cy="18" r="2" fill="#1E293B"/>
+                    <path d="M28.5 23.5Q32 27 35.5 23.5" stroke="#9A3412" stroke-width="2.2" stroke-linecap="round"/>
+                `;
+            }
+
+            const jailBarsSvg = mood === "jail"
+                ? `<g stroke="#94A3B8" stroke-width="2.6" opacity="0.92">
+                    <line x1="18" y1="6" x2="18" y2="58"/>
+                    <line x1="27" y1="4" x2="27" y2="58"/>
+                    <line x1="37" y1="4" x2="37" y2="58"/>
+                    <line x1="46" y1="6" x2="46" y2="58"/>
+                   </g>`
+                : "";
+
             return `<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <circle cx="32" cy="18" r="12.5" fill="${skinColor}" stroke="#7C2D12" stroke-width="2.5"/>
                 <path d="M19.5 16C19.5 8.5 25 4.5 32 4.5C39 4.5 44.5 8.5 44.5 16C40 12 24 12 19.5 16Z" fill="${hairColor}"/>
-                <circle cx="27.5" cy="18" r="2" fill="#1E293B"/>
-                <circle cx="36.5" cy="18" r="2" fill="#1E293B"/>
-                <path d="M28.5 23.5Q32 27 35.5 23.5" stroke="#9A3412" stroke-width="2.2" stroke-linecap="round"/>
+                ${faceSvg}
                 <path d="M11 59C11 42.5 19.5 33.5 32 33.5C44.5 33.5 53 42.5 53 59H11Z" fill="${cObj.main}" stroke="#FFFFFF" stroke-width="2.8"/>
                 <text x="32" y="53.5" font-size="16.5" font-weight="900" fill="#FFF" stroke="${cObj.dark}" stroke-width="0.6" text-anchor="middle">${letter}</text>
+                ${jailBarsSvg}
             </svg>`;
+        }
+
+        function setTemporaryMood(playerId, tempMood, durationMs = 2600) {
+            const p = players[playerId];
+            if (!p) return;
+            p.mood = tempMood;
+            updateTokens();
+            refreshPlayerAvatars();
+            setTimeout(() => {
+                p.mood = "normal";
+                updateTokens();
+                refreshPlayerAvatars();
+            }, durationMs);
+        }
+
+        function refreshPlayerAvatars() {
+            document.getElementById("p1-header-icon").innerHTML = getHumanSVG(0, players[0].initial);
+            document.getElementById("p2-header-icon").innerHTML = getHumanSVG(1, players[1].initial);
+            updateTurnBanner();
         }
 
         function applyPlayerThemeCSS() {
@@ -1719,19 +2559,49 @@
             root.style.setProperty("--p2-glow", c2.glow);
             root.style.setProperty("--p2-bg-soft", c2.bgSoft);
 
-            // Cập nhật thẻ bên phải
+            const pk1 = getPlayerPerk(players[0]);
+            const pk2 = getPlayerPerk(players[1]);
+
             document.getElementById("p1-header-icon").style.background = `linear-gradient(135deg, ${c1.main}, ${c1.light})`;
             document.getElementById("p1-display-name").style.color = c1.light;
             document.getElementById("p1-team-label").style.color = c1.light;
             document.getElementById("p1-team-label").innerText = `Đội ${c1.name}`;
+            document.getElementById("p1-perk-badge").innerText = `${pk1.icon} ${pk1.name}`;
 
             document.getElementById("p2-header-icon").style.background = `linear-gradient(135deg, ${c2.main}, ${c2.light})`;
             document.getElementById("p2-display-name").style.color = c2.light;
             document.getElementById("p2-team-label").style.color = c2.light;
             document.getElementById("p2-team-label").innerText = `Đội ${c2.name}`;
+            document.getElementById("p2-perk-badge").innerText = `${pk2.icon} ${pk2.name}`;
+            document.getElementById("p2-ai-tag").style.display = players[1].isAI ? "inline-block" : "none";
         }
 
-        // Render bảng chọn màu trong modal thiết lập
+        /* ================= THIẾT LẬP MÀN HÌNH ĐẦU (CHẾ ĐỘ ĐẤU, MÀU SẮC, BIỆT TÀI, AUTO-SAVE) ================= */
+        function selectGameMode(mode) {
+            gameMode = mode;
+            players[1].isAI = (mode === "ai");
+
+            document.getElementById("mode-pvp-btn").classList.toggle("active", mode === "pvp");
+            document.getElementById("mode-ai-btn").classList.toggle("active", mode === "ai");
+
+            const p2Title = document.getElementById("p2-setup-title");
+            if (mode === "ai") {
+                p2Title.innerText = "🤖 Máy AI Thông Minh";
+                if (p2InputEl) {
+                    p2InputEl.placeholder = "Siêu Máy Tính AI";
+                    if (!p2InputEl.value.trim()) p2InputEl.value = "Siêu Máy Tính AI";
+                }
+            } else {
+                p2Title.innerText = "👤 Người chơi 2";
+                if (p2InputEl) {
+                    p2InputEl.placeholder = "Người B";
+                    if (p2InputEl.value === "Siêu Máy Tính AI") p2InputEl.value = "";
+                }
+            }
+            updateSetupPreview(1);
+            playTone(540, "sine", 0.08, 0.1);
+        }
+
         function renderSetupColorSwatches() {
             [0, 1].forEach(pid => {
                 const container = document.getElementById(`swatches-p${pid + 1}`);
@@ -1752,7 +2622,7 @@
                     } else if (c.id === otherColor.id) {
                         btn.classList.add("taken");
                         btn.disabled = true;
-                        btn.title = `${c.name} (Người chơi ${otherPid + 1} đã chọn)`;
+                        btn.title = `${c.name} (Đối phương đã chọn)`;
                     }
 
                     btn.onclick = () => {
@@ -1770,12 +2640,35 @@
             });
         }
 
+        function renderSetupPerks() {
+            [0, 1].forEach(pid => {
+                const container = document.getElementById(`perks-p${pid + 1}`);
+                container.innerHTML = "";
+                PERK_LIST.forEach(pk => {
+                    const btn = document.createElement("button");
+                    btn.type = "button";
+                    btn.className = "perk-option-btn" + (players[pid].perkId === pk.id ? " selected" : "");
+                    btn.innerHTML = `
+                        <span class="perk-opt-title">${pk.icon} ${pk.name}</span>
+                        <span class="perk-opt-desc">${pk.desc}</span>
+                    `;
+                    btn.onclick = () => {
+                        players[pid].perkId = pk.id;
+                        playTone(620, "sine", 0.08, 0.1);
+                        renderSetupPerks();
+                    };
+                    container.appendChild(btn);
+                });
+            });
+        }
+
         function updateSetupPreview(pid) {
             const p = players[pid];
             const c = p.colorObj;
             const inputEl = pid === 0 ? p1InputEl : p2InputEl;
             const typedName = inputEl ? inputEl.value.trim() : "";
-            const initChar = extractInitial(typedName, pid === 0 ? "A" : "B");
+            const fallback = pid === 0 ? "A" : (p.isAI ? "AI" : "B");
+            const initChar = extractInitial(typedName, fallback);
 
             const box = document.getElementById(`setup-box-p${pid + 1}`);
             box.style.borderColor = c.main;
@@ -1790,7 +2683,7 @@
 
             const avatarBox = document.getElementById(`preview-avatar-p${pid + 1}`);
             avatarBox.style.background = `linear-gradient(135deg, ${c.main}, ${c.light})`;
-            avatarBox.innerHTML = getHumanSVG(pid, initChar, c);
+            avatarBox.innerHTML = getHumanSVG(pid, initChar, c, "normal");
         }
 
         function createAntiAutofillInput(placeholderText, playerIdx) {
@@ -1846,6 +2739,8 @@
             });
 
             renderSetupColorSwatches();
+            renderSetupPerks();
+            checkSavedGameAvailable();
         });
 
         function startGameWithNames() {
@@ -1856,33 +2751,147 @@
             const rawP2 = p2InputEl ? p2InputEl.value.trim().slice(0, 16) : "";
 
             players[0].name = rawP1 || "Người A";
-            players[1].name = rawP2 || "Người B";
+            players[1].name = rawP2 || (players[1].isAI ? "Siêu Máy Tính AI" : "Người B");
             players[0].initial = extractInitial(players[0].name, "A");
-            players[1].initial = extractInitial(players[1].name, "B");
+            players[1].initial = extractInitial(players[1].name, players[1].isAI ? "AI" : "B");
 
+            closeSetupModalAndCleanup();
+
+            applyPlayerThemeCSS();
+            document.getElementById("p1-display-name").innerText = players[0].name;
+            document.getElementById("p2-display-name").innerText = players[1].name;
+
+            refreshPlayerAvatars();
+            updateTokens();
+
+            const pk1 = getPlayerPerk(players[0]);
+            const pk2 = getPlayerPerk(players[1]);
+            const logBox = document.getElementById("game-log");
+            logBox.innerHTML = `<p>✨ Ván mới bắt đầu! <b style="color:${players[0].colorObj.light}">${players[0].name}</b> (${pk1.icon} ${pk1.name}) đối đầu <b style="color:${players[1].colorObj.light}">${players[1].name}</b> (${pk2.icon} ${pk2.name}).</p>`;
+
+            saveGameState();
+        }
+
+        function closeSetupModalAndCleanup() {
             if (p1InputEl) p1InputEl.value = "";
             if (p2InputEl) p2InputEl.value = "";
             const setupModal = document.getElementById("setup-modal");
             if (setupModal) setupModal.remove();
             p1InputEl = null;
             p2InputEl = null;
-
-            applyPlayerThemeCSS();
-
-            document.getElementById("p1-display-name").innerText = players[0].name;
-            document.getElementById("p2-display-name").innerText = players[1].name;
-
-            document.getElementById("p1-header-icon").innerHTML = getHumanSVG(0, players[0].initial);
-            document.getElementById("p2-header-icon").innerHTML = getHumanSVG(1, players[1].initial);
-
-            updateTokens();
-            updateTurnBanner();
-
-            const logBox = document.getElementById("game-log");
-            logBox.innerHTML = `<p>✨ Chào mừng <b style="color:${players[0].colorObj.light}">${players[0].name}</b> (${players[0].colorObj.name}) và <b style="color:${players[1].colorObj.light}">${players[1].name}</b> (${players[1].colorObj.name})! <b>${players[0].name}</b> tung xúc xắc trước.</p>`;
         }
 
-        /* ================= XÚC XẮC 3D HUYỀN BÍ & HIỆU ỨNG HẠT PHÉP THUẬT ================= */
+        /* ================= HỆ THỐNG LƯU TỰ ĐỘNG (AUTO-SAVE LOCALSTORAGE) ================= */
+        function saveGameState() {
+            try {
+                const state = {
+                    gameMode,
+                    currentPlayer,
+                    currentTimeIdx,
+                    totalTurnsPlayed,
+                    consecutiveDoubles,
+                    players: players.map(p => ({
+                        id: p.id,
+                        name: p.name,
+                        initial: p.initial,
+                        colorId: p.colorObj.id,
+                        perkId: p.perkId,
+                        isAI: p.isAI,
+                        money: p.money,
+                        pos: p.pos,
+                        inJail: p.inJail
+                    })),
+                    cells: boardData.map(c => ({
+                        id: c.id,
+                        owner: c.owner,
+                        level: c.level,
+                        mortgaged: c.mortgaged
+                    }))
+                };
+                localStorage.setItem(SAVE_STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {
+                // Bỏ qua nếu trình duyệt chặn storage
+            }
+        }
+
+        function checkSavedGameAvailable() {
+            try {
+                const raw = localStorage.getItem(SAVE_STORAGE_KEY);
+                if (!raw) return;
+                const data = JSON.parse(raw);
+                if (data && Array.isArray(data.players) && data.players.length === 2) {
+                    const btn = document.getElementById("resume-save-btn");
+                    btn.style.display = "block";
+                    btn.innerText = `💾 TIẾP TỤC VÁN DỞ (${data.players[0].name} $${data.players[0].money} vs ${data.players[1].name} $${data.players[1].money})`;
+                }
+            } catch (e) { }
+        }
+
+        function resumeSavedGame() {
+            try {
+                const raw = localStorage.getItem(SAVE_STORAGE_KEY);
+                if (!raw) return;
+                const data = JSON.parse(raw);
+
+                ensureAudio();
+                playPopupChime("good");
+
+                gameMode = data.gameMode || "pvp";
+                currentPlayer = data.currentPlayer || 0;
+                currentTimeIdx = data.currentTimeIdx || 0;
+                totalTurnsPlayed = data.totalTurnsPlayed || 0;
+                consecutiveDoubles = data.consecutiveDoubles || 0;
+
+                data.players.forEach((sp, idx) => {
+                    players[idx].name = sp.name;
+                    players[idx].initial = sp.initial;
+                    players[idx].colorObj = COLOR_PALETTE.find(c => c.id === sp.colorId) || COLOR_PALETTE[idx];
+                    players[idx].perkId = sp.perkId || "investor";
+                    players[idx].isAI = !!sp.isAI;
+                    players[idx].money = sp.money;
+                    players[idx].pos = sp.pos;
+                    players[idx].inJail = !!sp.inJail;
+                });
+
+                data.cells.forEach(sc => {
+                    const cell = boardData[sc.id];
+                    if (cell) {
+                        cell.owner = sc.owner;
+                        cell.level = sc.level || 0;
+                        cell.mortgaged = !!sc.mortgaged;
+                    }
+                });
+
+                closeSetupModalAndCleanup();
+                applyTimeOfDay();
+                applyPlayerThemeCSS();
+
+                document.getElementById("p1-display-name").innerText = players[0].name;
+                document.getElementById("p2-display-name").innerText = players[1].name;
+
+                refreshAllBoardCellsVisual();
+                refreshPlayerAvatars();
+                updateTokens();
+                updateDoubleStreakBadge();
+
+                document.getElementById("p1-card").classList.toggle("active-p1", currentPlayer === 0);
+                document.getElementById("p2-card").classList.toggle("active-p2", currentPlayer === 1);
+
+                addLog(`💾 Đã khôi phục ván đấu! Tới lượt của <b style="color:${players[currentPlayer].colorObj.light}">${players[currentPlayer].name}</b>.`);
+                updateUI();
+
+                if (players[currentPlayer].isAI) {
+                    scheduleAITurn();
+                }
+            } catch (e) { }
+        }
+
+        function resetAndReload() {
+            try { localStorage.removeItem(SAVE_STORAGE_KEY); } catch (e) { }
+            location.reload();
+        }
+
+        /* ================= XÚC XẮC 3D HUYỀN BÍ ================= */
         const PIP_LAYOUTS = {
             1: [4],
             2: [2, 6],
@@ -1892,7 +2901,6 @@
             6: [0, 2, 3, 5, 6, 8]
         };
 
-        // Góc xoay tương ứng để đưa mặt số 1..6 hướng thẳng về phía người nhìn
         const DICE_FACE_ROTATIONS = {
             1: { x: 0, y: 0 },
             6: { x: 0, y: 180 },
@@ -1943,7 +2951,7 @@
             }
         }
 
-        /* ================= DỮ LIỆU BÀN CỜ 40 Ô CHUẨN QUỐC TẾ ================= */
+        /* ================= DỮ LIỆU BÀN CỜ 40 Ô & LUẬT CHIẾN THUẬT ================= */
         const rawBoard = [
             { name: "🚩 BẮT ĐẦU", type: "start" },
             { name: "Phú Quốc", type: "prop", price: 60, rent: 10, houseCost: 50, color: "#854d0e" },
@@ -2003,17 +3011,76 @@
                 gridRow: row,
                 gridCol: col,
                 owner: null,
-                level: 0
+                level: 0,
+                mortgaged: false
             };
         });
 
         let currentPlayer = 0;
 
-        function getRent(cell) {
-            if (cell.type !== "prop") return cell.rent;
-            if (cell.level === 0) return cell.rent;
+        // Kiểm tra người chơi có sở hữu Độc quyền nhóm màu (tất cả ô cùng màu & không ô nào bị cầm cố)
+        function hasColorMonopoly(ownerId, colorHex) {
+            if (ownerId === null || !colorHex) return false;
+            const group = boardData.filter(c => c.type === "prop" && c.color === colorHex);
+            return group.length > 0 && group.every(c => c.owner === ownerId && !c.mortgaged);
+        }
+
+        // Tính tiền thuê động theo: Độc quyền nhóm màu x2, Chuỗi Nhà Ga ($50/$100/$200/$400), Chuỗi Công Ty (4x / 10x xúc xắc)
+        function getRent(cell, diceRollVal = null) {
+            if (cell.mortgaged || cell.owner === null) return 0;
+
+            if (cell.type === "rail") {
+                const ownedRails = boardData.filter(c => c.type === "rail" && c.owner === cell.owner && !c.mortgaged).length;
+                const railTable = [0, 50, 100, 200, 400];
+                return railTable[ownedRails] || 50;
+            }
+
+            if (cell.type === "util") {
+                const ownedUtils = boardData.filter(c => c.type === "util" && c.owner === cell.owner && !c.mortgaged).length;
+                const roll = diceRollVal || lastDiceTotal || 7;
+                return ownedUtils >= 2 ? roll * 10 : roll * 4;
+            }
+
+            const isMonopoly = hasColorMonopoly(cell.owner, cell.color);
+            if (cell.level === 0) {
+                return isMonopoly ? cell.rent * 2 : cell.rent;
+            }
             if (cell.level === 5) return cell.rent * 5;
-            return Math.round(cell.rent * (1 + cell.level * 0.8));
+            return Math.round(cell.rent * (1 + cell.level * 0.85));
+        }
+
+        function refreshAllBoardCellsVisual() {
+            boardData.forEach(cell => {
+                const cellDiv = document.getElementById(`cell-${cell.id}`);
+                if (!cellDiv) return;
+
+                cellDiv.classList.remove("owned-p1", "owned-p2", "mortgaged", "has-buildings");
+                if (cell.owner === 0) cellDiv.classList.add("owned-p1");
+                if (cell.owner === 1) cellDiv.classList.add("owned-p2");
+                if (cell.mortgaged) cellDiv.classList.add("mortgaged");
+                if (cell.level > 0) cellDiv.classList.add("has-buildings");
+
+                if (cell.type === "prop") {
+                    const bar = document.getElementById(`bar-${cell.id}`);
+                    const isMono = hasColorMonopoly(cell.owner, cell.color);
+                    const bldText = cell.level === 5 ? "🏨" : (cell.level > 0 ? "🏠".repeat(cell.level) : "");
+                    bar.innerHTML = `${bldText}${isMono && cell.level === 0 ? '<span class="monopoly-tag">x2</span>' : ''}`;
+                }
+
+                const priceEl = document.getElementById(`price-${cell.id}`);
+                if (priceEl && ["prop", "rail", "util"].includes(cell.type)) {
+                    if (cell.owner === null) {
+                        priceEl.innerText = `$${cell.price}`;
+                    } else if (cell.mortgaged) {
+                        priceEl.innerText = `Cầm cố`;
+                    } else if (cell.type === "util") {
+                        const cnt = boardData.filter(c => c.type === "util" && c.owner === cell.owner && !c.mortgaged).length;
+                        priceEl.innerText = cnt >= 2 ? `10x🎲` : `4x🎲`;
+                    } else {
+                        priceEl.innerText = `Thuê: $${getRent(cell)}`;
+                    }
+                }
+            });
         }
 
         function initBoard() {
@@ -2046,10 +3113,8 @@
                 boardEl.appendChild(cellDiv);
             });
 
-            document.getElementById("p1-header-icon").innerHTML = getHumanSVG(0, players[0].initial);
-            document.getElementById("p2-header-icon").innerHTML = getHumanSVG(1, players[1].initial);
+            refreshPlayerAvatars();
             updateTokens();
-            updateTurnBanner();
         }
 
         function updateTokens() {
@@ -2072,8 +3137,18 @@
             const avatarSpan = document.getElementById("turn-avatar");
             avatarSpan.innerHTML = `<div style="width:3.6vh; height:3.6vh; display:flex;">${getHumanSVG(p.id, p.initial)}</div>`;
             const textSpan = document.getElementById("turn-text");
-            textSpan.innerText = `Lượt của: ${p.name}`;
+            textSpan.innerText = p.isAI ? `Lượt AI: ${p.name}` : `Lượt của: ${p.name}`;
             textSpan.style.color = p.colorObj.light;
+        }
+
+        function updateDoubleStreakBadge() {
+            const badge = document.getElementById("double-streak-badge");
+            if (consecutiveDoubles > 0) {
+                badge.style.display = "inline-block";
+                badge.innerText = `🔥 Đôi x${consecutiveDoubles}`;
+            } else {
+                badge.style.display = "none";
+            }
         }
 
         function addLog(msg) {
@@ -2083,7 +3158,7 @@
             logBox.prepend(p);
         }
 
-        /* ================= POPUP THẺ BÀI ĐIỂM ĐẾN 3 GIÂY ================= */
+        /* ================= POPUP THẺ BÀI ĐIỂM ĐẾN 5 GIÂY ================= */
         let destPopupTimer = null;
         let destCountdownInterval = null;
         let destOnCompleteCallback = null;
@@ -2114,30 +3189,38 @@
                     : "linear-gradient(135deg, #0284c7, #1e1b4b)";
 
                 if (cell.owner === null) {
+                    const actualPrice = getBuyPrice(player, cell);
+                    const discountNote = player.perkId === "investor" ? ` (Đã giảm 10% Biệt Tài)` : "";
                     badgeText = cell.type === "prop" ? "🏞️ ĐẤT TRỐNG CHƯA CÓ CHỦ" : (cell.type === "rail" ? "🚄 NHÀ GA QUỐC GIA" : "⚡ CÔNG TRÌNH TIỆN ÍCH");
-                    descHtml = player.money >= cell.price
-                        ? `<b style="color:${player.colorObj.light}">${player.name}</b> có thể đầu tư mua lại <b>${cell.name}</b> ngay bây giờ!`
-                        : `<b style="color:${player.colorObj.light}">${player.name}</b> chưa đủ ngân sách ($${cell.price}) để mua khu vực này.`;
+                    descHtml = player.money >= actualPrice
+                        ? `<b style="color:${player.colorObj.light}">${player.name}</b> có thể đầu tư mua <b>${cell.name}</b>${discountNote}!`
+                        : `<b style="color:${player.colorObj.light}">${player.name}</b> chưa đủ ngân sách ($${actualPrice}) để mua khu vực này.`;
                     statsHtml = `
                         <div class="dest-stat-item">
                             <span class="dest-stat-label">Giá Mua</span>
-                            <span class="dest-stat-val" style="color:#fde047;">$${cell.price}</span>
+                            <span class="dest-stat-val" style="color:#fde047;">$${actualPrice}</span>
                         </div>
                         <div class="dest-stat-item">
-                            <span class="dest-stat-label">Tiền Thuê Cơ Bản</span>
-                            <span class="dest-stat-val">$${cell.rent}</span>
+                            <span class="dest-stat-label">Thuê Cơ Bản</span>
+                            <span class="dest-stat-val">${cell.type === "util" ? "4x - 10x 🎲" : "$" + cell.rent}</span>
                         </div>
                     `;
                     chimeType = "good";
                 } else if (cell.owner === player.id) {
-                    badgeText = "👑 LÃNH THỔ CỦA BẠN";
-                    if (cell.type === "prop" && cell.level < 5) {
+                    badgeText = cell.mortgaged ? "🔒 ĐẤT ĐANG CẦM CỐ" : "👑 LÃNH THỔ CỦA BẠN";
+                    if (cell.mortgaged) {
+                        descHtml = `<b style="color:${player.colorObj.light}">${player.name}</b> ghé thăm <b>${cell.name}</b> (đang cầm cố, có thể chuộc lại ở bảng bên phải).`;
+                    } else if (cell.type === "prop" && cell.level < 5) {
+                        const isMono = hasColorMonopoly(player.id, cell.color);
+                        const buildPrice = getBuildCost(player, cell);
                         const nextName = cell.level === 4 ? "Khách Sạn 🏨" : `Nhà Cấp ${cell.level + 1} 🏠`;
-                        descHtml = `Chào mừng chủ nhân <b style="color:${player.colorObj.light}">${player.name}</b> trở về! Có thể nâng cấp lên <b>${nextName}</b>.`;
+                        descHtml = isMono
+                            ? `Đủ bộ màu độc quyền! <b style="color:${player.colorObj.light}">${player.name}</b> có thể xây <b>${nextName}</b>.`
+                            : `Thu thập đủ nhóm màu này để mở khóa xây <b>${nextName}</b> & x2 tiền thuê!`;
                         statsHtml = `
                             <div class="dest-stat-item">
                                 <span class="dest-stat-label">Chi Phí Xây</span>
-                                <span class="dest-stat-val" style="color:#fde047;">$${cell.houseCost}</span>
+                                <span class="dest-stat-val" style="color:#fde047;">$${buildPrice}</span>
                             </div>
                             <div class="dest-stat-item">
                                 <span class="dest-stat-label">Thuê Hiện Tại</span>
@@ -2145,7 +3228,7 @@
                             </div>
                         `;
                     } else {
-                        descHtml = `<b style="color:${player.colorObj.light}">${player.name}</b> đang nghỉ ngơi tại bất động sản của chính mình.`;
+                        descHtml = `<b style="color:${player.colorObj.light}">${player.name}</b> đang nghỉ ngơi tại bất động sản đỉnh cao của mình.`;
                         statsHtml = `
                             <div class="dest-stat-item">
                                 <span class="dest-stat-label">Giá Trị Thuê</span>
@@ -2156,30 +3239,38 @@
                     chimeType = "good";
                 } else {
                     const owner = players[cell.owner];
-                    const rentVal = getRent(cell);
                     bannerBg = `linear-gradient(135deg, ${owner.colorObj.main}, #1e1b4b)`;
-                    badgeText = `🚨 ĐẤT CỦA ${owner.name.toUpperCase()}`;
-                    descHtml = `<b style="color:${player.colorObj.light}">${player.name}</b> đi vào lãnh thổ của <b style="color:${owner.colorObj.light}">${owner.name}</b> và phải thanh toán tiền thuê!`;
-                    statsHtml = `
-                        <div class="dest-stat-item">
-                            <span class="dest-stat-label">Tiền Thuê Phải Trả</span>
-                            <span class="dest-stat-val" style="color:#fb7185;">-$${rentVal}</span>
-                        </div>
-                        <div class="dest-stat-item">
-                            <span class="dest-stat-label">Chủ Sở Hữu</span>
-                            <span class="dest-stat-val" style="color:${owner.colorObj.light};">${owner.name}</span>
-                        </div>
-                    `;
-                    chimeType = "bad";
+                    if (cell.mortgaged) {
+                        badgeText = "🆓 ĐẤT ĐANG CẦM CỐ — MIỄN PHÍ";
+                        descHtml = `<b>${cell.name}</b> của <b style="color:${owner.colorObj.light}">${owner.name}</b> đang cầm cố ngân hàng nên <b style="color:${player.colorObj.light}">${player.name}</b> được miễn tiền thuê!`;
+                        statsHtml = `<div class="dest-stat-item"><span class="dest-stat-label">Tiền Thuê</span><span class="dest-stat-val">$0</span></div>`;
+                        chimeType = "good";
+                    } else {
+                        const rentVal = getRent(cell, lastDiceTotal);
+                        badgeText = `🚨 ĐẤT CỦA ${owner.name.toUpperCase()}`;
+                        descHtml = `<b style="color:${player.colorObj.light}">${player.name}</b> đi vào lãnh thổ của <b style="color:${owner.colorObj.light}">${owner.name}</b> và phải trả tiền thuê!`;
+                        statsHtml = `
+                            <div class="dest-stat-item">
+                                <span class="dest-stat-label">Tiền Thuê Phải Trả</span>
+                                <span class="dest-stat-val" style="color:#fb7185;">-$${rentVal}</span>
+                            </div>
+                            <div class="dest-stat-item">
+                                <span class="dest-stat-label">Chủ Sở Hữu</span>
+                                <span class="dest-stat-val" style="color:${owner.colorObj.light};">${owner.name}</span>
+                            </div>
+                        `;
+                        chimeType = "bad";
+                    }
                 }
             } else if (cell.type === "tax") {
+                const taxPaid = player.perkId === "lucky" ? Math.round(cell.amount * 0.8) : cell.amount;
                 bannerBg = "linear-gradient(135deg, #be123c, #4c0519)";
                 badgeText = "🏛️ NGHĨA VỤ THUẾ NHÀ NƯỚC";
                 descHtml = `<b style="color:${player.colorObj.light}">${player.name}</b> phải đóng khoản phí <b>${cell.name}</b> vào ngân khố.`;
                 statsHtml = `
                     <div class="dest-stat-item">
                         <span class="dest-stat-label">Số Tiền Nộp Thuế</span>
-                        <span class="dest-stat-val" style="color:#fb7185;">-$${cell.amount}</span>
+                        <span class="dest-stat-val" style="color:#fb7185;">-$${taxPaid}</span>
                     </div>
                 `;
                 chimeType = "bad";
@@ -2206,13 +3297,14 @@
                 `;
                 chimeType = "bad";
             } else if (cell.type === "start") {
+                const startBonus = player.perkId === "merchant" ? 250 : 200;
                 bannerBg = "linear-gradient(135deg, #15803d, #064e3b)";
                 badgeText = "🚩 ĐIỂM XUẤT PHÁT";
                 descHtml = `<b style="color:${player.colorObj.light}">${player.name}</b> dừng chân ngay tại vạch xuất phát rực rỡ!`;
                 statsHtml = `
                     <div class="dest-stat-item">
-                        <span class="dest-stat-label">Trạng Thái</span>
-                        <span class="dest-stat-val">An Toàn Tuyệt Đối</span>
+                        <span class="dest-stat-label">Lương Vòng</span>
+                        <span class="dest-stat-val">+$${startBonus}</span>
                     </div>
                 `;
                 chimeType = "good";
@@ -2220,22 +3312,12 @@
                 bannerBg = "linear-gradient(135deg, #475569, #1e293b)";
                 badgeText = "⛓️ KHU VỰC THĂM TÙ";
                 descHtml = `<b style="color:${player.colorObj.light}">${player.name}</b> chỉ đang đi ngang qua thăm tù nhân, hoàn toàn vô can!`;
-                statsHtml = `
-                    <div class="dest-stat-item">
-                        <span class="dest-stat-label">Trạng Thái</span>
-                        <span class="dest-stat-val">Tự Do</span>
-                    </div>
-                `;
+                statsHtml = `<div class="dest-stat-item"><span class="dest-stat-label">Trạng Thái</span><span class="dest-stat-val">Tự Do</span></div>`;
             } else if (cell.type === "free") {
                 bannerBg = "linear-gradient(135deg, #0369a1, #1e1b4b)";
                 badgeText = "🅿️ TRẠM DỪNG NGHỈ VIP";
                 descHtml = `<b style="color:${player.colorObj.light}">${player.name}</b> được đỗ xe miễn phí và thư giãn ngắm cảnh!`;
-                statsHtml = `
-                    <div class="dest-stat-item">
-                        <span class="dest-stat-label">Phí Đỗ Xe</span>
-                        <span class="dest-stat-val">$0 (Miễn Phí)</span>
-                    </div>
-                `;
+                statsHtml = `<div class="dest-stat-item"><span class="dest-stat-label">Phí Đỗ Xe</span><span class="dest-stat-val">$0 (Miễn Phí)</span></div>`;
                 chimeType = "good";
             }
 
@@ -2248,12 +3330,12 @@
 
             playPopupChime(chimeType);
 
-            // Chạy thanh tiến trình đếm ngược đúng 3.0 giây
-            const durationMs = 3000;
+            // Người chơi hiển thị 5.0s (5000ms), lượt AI hiển thị nhanh 2.2s để nhịp độ mượt mà
+            const durationMs = player.isAI ? 2200 : 5000;
             const startTime = performance.now();
             timerBar.style.transition = "none";
             timerBar.style.transform = "scaleX(1)";
-            countdownText.innerText = "⏳ Tự động đóng sau 3.0s...";
+            countdownText.innerText = `⏳ Tự động đóng sau ${(durationMs / 1000).toFixed(1)}s...`;
 
             overlay.classList.add("show");
 
@@ -2289,7 +3371,9 @@
             }
         }
 
-        /* ================= TUNG XÚC XẮC 3D & DI CHUYỂN TỪNG BƯỚC ================= */
+        /* ================= TUNG XÚC XẮC 3D, LUẬT TUNG ĐÔI & DI CHUYỂN TỪNG BƯỚC ================= */
+        let rolledDoubleThisThrow = false;
+
         function rollDice() {
             if (isBusyTurn) return;
             ensureAudio();
@@ -2299,9 +3383,15 @@
 
             if (p.inJail) {
                 p.inJail = false;
+                consecutiveDoubles = 0;
+                updateDoubleStreakBadge();
                 playPopupChime("good");
+                refreshPlayerAvatars();
+                updateTokens();
                 addLog(`🔓 <b style="color:${p.colorObj.light}">${p.name}</b> mãn hạn tù, tự do vào lượt kế!`);
                 document.getElementById("end-turn-btn").style.display = "inline-block";
+                saveGameState();
+                if (p.isAI) setTimeout(() => endTurn(), 1100);
                 return;
             }
 
@@ -2322,8 +3412,9 @@
             const d1 = Math.floor(Math.random() * 6) + 1;
             const d2 = Math.floor(Math.random() * 6) + 1;
             const total = d1 + d2;
+            lastDiceTotal = total;
+            const isDouble = (d1 === d2);
 
-            // Xoay 3D trong 1.15 giây rồi đáp xuống mặt số thật
             setTimeout(() => {
                 cube1.classList.remove("tumbling");
                 cube2.classList.remove("tumbling-alt");
@@ -2331,23 +3422,56 @@
 
                 const rot1 = DICE_FACE_ROTATIONS[d1];
                 const rot2 = DICE_FACE_ROTATIONS[d2];
-                // Cộng thêm bội số 360 để tạo cú đáp xoay mượt mà
                 cube1.style.transform = `rotateX(${rot1.x + 360}deg) rotateY(${rot1.y + 360}deg)`;
                 cube2.style.transform = `rotateX(${rot2.x - 360}deg) rotateY(${rot2.y + 360}deg)`;
 
-                sumBadge.innerHTML = `🎲 Kết quả: <span style="color:#ffffff;">${d1} + ${d2} = ${total} bước</span>`;
-                playDiceLandSound();
-                spawnMysticSparkles(18);
+                playDiceLandSound(isDouble);
+                spawnMysticSparkles(isDouble ? 28 : 16);
 
-                // Sau khi xúc xắc đáp 0.55s, nhân vật bắt đầu nhảy từng bước qua từng ô
+                // Kiểm tra luật Tung Đôi (Double Roll)
+                if (isDouble) {
+                    consecutiveDoubles += 1;
+                    updateDoubleStreakBadge();
+
+                    if (consecutiveDoubles >= 3) {
+                        rolledDoubleThisThrow = false;
+                        consecutiveDoubles = 0;
+                        updateDoubleStreakBadge();
+                        sumBadge.innerHTML = `🚨 <span style="color:#fb7185;">TUNG ĐÔI 3 LẦN LIÊN TIẾP! VÀO TÙ!</span>`;
+                        triggerScreenShake();
+                        playPopupChime("bad");
+
+                        p.pos = 10;
+                        p.inJail = true;
+                        updateTokens();
+                        refreshPlayerAvatars();
+                        addLog(`🚓 <b style="color:${p.colorObj.light}">${p.name}</b> tung đôi (${d1}-${d2}) 3 lần liên tiếp nên bị áp giải vào tù!`);
+
+                        isBusyTurn = false;
+                        document.getElementById("end-turn-btn").style.display = "inline-block";
+                        saveGameState();
+                        if (p.isAI) setTimeout(() => endTurn(), 1300);
+                        return;
+                    } else {
+                        rolledDoubleThisThrow = true;
+                        sumBadge.innerHTML = `🔥 TUNG ĐÔI <span style="color:#ffffff;">${d1} + ${d2} = ${total}</span> (Được đi thêm lượt!)`;
+                        addLog(`🔥 <b style="color:${p.colorObj.light}">${p.name}</b> tung được đôi <b>${d1}-${d2}</b>! Sẽ được tung tiếp sau bước đi này.`);
+                    }
+                } else {
+                    rolledDoubleThisThrow = false;
+                    consecutiveDoubles = 0;
+                    updateDoubleStreakBadge();
+                    sumBadge.innerHTML = `🎲 Kết quả: <span style="color:#ffffff;">${d1} + ${d2} = ${total} bước</span>`;
+                }
+
                 setTimeout(() => {
                     animatePlayerSteps(p, total, () => {
                         isBusyTurn = false;
                         handleCellAction(p);
                         updateUI();
                     });
-                }, 550);
-            }, 1150);
+                }, 520);
+            }, 1100);
         }
 
         function animatePlayerSteps(player, stepsCount, onArrived) {
@@ -2365,16 +3489,18 @@
                 player.pos = (player.pos + direction + 40) % 40;
 
                 if (direction > 0 && player.pos < prevPos) {
-                    player.money += 200;
+                    const startBonus = player.perkId === "merchant" ? 250 : 200;
+                    player.money += startBonus;
                     playCoinSound();
-                    addLog(`💰 <b style="color:${player.colorObj.light}">${player.name}</b> qua ô BẮT ĐẦU, nhận <b>$200</b>!`);
+                    animateMoneyTransfer(null, player.id, startBonus);
+                    setTemporaryMood(player.id, "happy", 2400);
+                    addLog(`💰 <b style="color:${player.colorObj.light}">${player.name}</b> qua ô BẮT ĐẦU, nhận <b>$${startBonus}</b>!`);
                     updateUI();
                 }
 
                 updateTokens();
                 playStepSound(stepsTaken);
 
-                // Nháy sáng ô vừa bước qua
                 const cellEl = document.getElementById(`cell-${player.pos}`);
                 if (cellEl) {
                     cellEl.classList.add("active-step");
@@ -2386,63 +3512,186 @@
                     clearInterval(stepInterval);
                     setTimeout(onArrived, 220);
                 }
-            }, 175);
+            }, 165);
         }
 
-        /* ================= XỬ LÝ HÀNH ĐỘNG SAU KHI DỪNG CHÂN & HIỆN POPUP 3 GIÂY ================= */
+        /* ================= XỬ LÝ HÀNH ĐỘNG SAU KHI DỪNG CHÂN & HIỆN POPUP 5 GIÂY ================= */
         function handleCellAction(p) {
             const cell = boardData[p.pos];
             addLog(`👣 <b style="color:${p.colorObj.light}">${p.name}</b> tới <b>${cell.name}</b>.`);
 
-            // Hiện popup 3 giây trước, sau đó thực thi logic & mở nút thao tác tương ứng
             showDestinationPopup(cell, p, () => {
                 executeCellLogicAfterPopup(p, cell);
                 updateUI();
+                saveGameState();
+
+                if (p.isAI && cell.type !== "chance") {
+                    runAIDecisionAfterLanding(p, cell);
+                }
             });
         }
 
         function executeCellLogicAfterPopup(p, cell) {
             if (["prop", "rail", "util"].includes(cell.type)) {
                 if (cell.owner === null) {
-                    if (p.money >= cell.price) {
+                    const actualPrice = getBuyPrice(p, cell);
+                    if (p.money >= actualPrice) {
                         const btn = document.getElementById("buy-btn");
                         btn.style.display = "inline-block";
-                        btn.innerText = `📜 Mua ${cell.name} ($${cell.price})`;
+                        btn.innerText = `📜 Mua ${cell.name} ($${actualPrice})`;
                     } else {
-                        addLog(`⚠️ <b style="color:${p.colorObj.light}">${p.name}</b> không đủ tiền mua ${cell.name}.`);
+                        addLog(`⚠️ <b style="color:${p.colorObj.light}">${p.name}</b> không đủ tiền mua ${cell.name} ($${actualPrice}).`);
                     }
                 } else if (cell.owner === p.id) {
-                    if (cell.type === "prop" && cell.level < 5 && p.money >= cell.houseCost) {
-                        const upBtn = document.getElementById("upgrade-btn");
-                        const nextLabel = cell.level === 4 ? "Khách Sạn 🏨" : `Nhà Cấp ${cell.level + 1} 🏠`;
-                        upBtn.style.display = "inline-block";
-                        upBtn.innerText = `🏰 Xây ${nextLabel} ($${cell.houseCost})`;
+                    if (cell.type === "prop" && !cell.mortgaged && cell.level < 5) {
+                        const isMono = hasColorMonopoly(p.id, cell.color);
+                        const buildCost = getBuildCost(p, cell);
+                        if (isMono && p.money >= buildCost) {
+                            const upBtn = document.getElementById("upgrade-btn");
+                            const nextLabel = cell.level === 4 ? "Khách Sạn 🏨" : `Nhà Cấp ${cell.level + 1} 🏠`;
+                            upBtn.style.display = "inline-block";
+                            upBtn.innerText = `🏰 Xây ${nextLabel} ($${buildCost})`;
+                        } else if (!isMono) {
+                            addLog(`💡 Cần sở hữu đủ bộ màu này để mở khóa xây nhà tại <b>${cell.name}</b>.`);
+                        }
                     }
-                } else {
+                } else if (!cell.mortgaged) {
                     const owner = players[cell.owner];
-                    const rentAmount = getRent(cell);
+                    const rentAmount = getRent(cell, lastDiceTotal);
                     p.money -= rentAmount;
                     owner.money += rentAmount;
                     playCoinSound();
-                    addLog(`💸 <b style="color:${p.colorObj.light}">${p.name}</b> trả <b>$${rentAmount}</b> cho <b style="color:${owner.colorObj.light}">${owner.name}</b>.`);
+                    animateMoneyTransfer(p.id, owner.id, rentAmount);
+                    setTemporaryMood(owner.id, "happy", 2500);
+                    setTemporaryMood(p.id, "worried", 2500);
+                    if (rentAmount >= 150) triggerScreenShake();
+
+                    addLog(`💸 <b style="color:${p.colorObj.light}">${p.name}</b> trả <b>$${rentAmount}</b> tiền thuê cho <b style="color:${owner.colorObj.light}">${owner.name}</b>.`);
                     checkBankrupt(p);
                 }
-                document.getElementById("end-turn-btn").style.display = "inline-block";
+                finishStepOrGrantDoubleRoll(p);
             } else if (cell.type === "tax") {
-                p.money -= cell.amount;
-                addLog(`🏛️ <b style="color:${p.colorObj.light}">${p.name}</b> nộp thuế <b>$${cell.amount}</b>.`);
+                const taxPaid = p.perkId === "lucky" ? Math.round(cell.amount * 0.8) : cell.amount;
+                p.money -= taxPaid;
+                animateMoneyTransfer(p.id, null, taxPaid);
+                setTemporaryMood(p.id, "worried", 2400);
+                triggerScreenShake();
+                addLog(`🏛️ <b style="color:${p.colorObj.light}">${p.name}</b> nộp thuế <b>$${taxPaid}</b>.`);
                 checkBankrupt(p);
-                document.getElementById("end-turn-btn").style.display = "inline-block";
+                finishStepOrGrantDoubleRoll(p);
             } else if (cell.type === "chance") {
                 openMagicWheel(cell.name);
             } else if (cell.type === "gotojail") {
                 p.pos = 10;
                 p.inJail = true;
+                rolledDoubleThisThrow = false;
+                consecutiveDoubles = 0;
+                updateDoubleStreakBadge();
+                triggerScreenShake();
                 updateTokens();
+                refreshPlayerAvatars();
                 addLog(`🚓 <b style="color:${p.colorObj.light}">${p.name}</b> bị đưa vào tù! Nghỉ 1 lượt.`);
                 document.getElementById("end-turn-btn").style.display = "inline-block";
             } else {
+                finishStepOrGrantDoubleRoll(p);
+            }
+        }
+
+        function finishStepOrGrantDoubleRoll(p) {
+            if (rolledDoubleThisThrow && !p.inJail && p.money >= 0) {
+                rolledDoubleThisThrow = false;
+                document.getElementById("roll-btn").disabled = false;
+                document.getElementById("end-turn-btn").style.display = "none";
+                addLog(`🎲 <b style="color:${p.colorObj.light}">${p.name}</b> được tung thêm 1 lượt do tung đôi!`);
+            } else {
                 document.getElementById("end-turn-btn").style.display = "inline-block";
+            }
+        }
+
+        /* ================= TRÍ TUỆ NHÂN TẠO CHO NGƯỜI CHƠI 2 (AI THÔNG MINH) ================= */
+        function scheduleAITurn() {
+            if (!players[currentPlayer].isAI) return;
+            if (document.getElementById("winner-modal").classList.contains("show")) return;
+
+            setTimeout(() => {
+                if (isBusyTurn || !players[currentPlayer].isAI) return;
+                // AI chuộc đất cầm cố nếu dư dả tiền (> $550)
+                aiManageMortgages(players[currentPlayer]);
+                rollDice();
+            }, 1150);
+        }
+
+        function runAIDecisionAfterLanding(aiPlayer, cell) {
+            if (document.getElementById("winner-modal").classList.contains("show")) return;
+
+            setTimeout(() => {
+                // 1. Nếu đất trống & AI có đủ tiền giữ lại quỹ an toàn ($120) -> Mua ngay
+                if (["prop", "rail", "util"].includes(cell.type) && cell.owner === null) {
+                    const price = getBuyPrice(aiPlayer, cell);
+                    if (aiPlayer.money - price >= 100 || aiPlayer.money >= price * 1.35) {
+                        buyProperty();
+                    }
+                }
+
+                // 2. Nếu có thể xây nhà trên ô đang đứng -> Xây ngay nếu giữ lại tối thiểu $150
+                if (cell.owner === aiPlayer.id && cell.type === "prop" && cell.level < 5) {
+                    const buildCost = getBuildCost(aiPlayer, cell);
+                    if (hasColorMonopoly(aiPlayer.id, cell.color) && aiPlayer.money - buildCost >= 150) {
+                        upgradeProperty();
+                    }
+                }
+
+                // 3. Nếu AI đang âm tiền -> Tự động cầm cố hoặc bán bớt đất rẻ nhất để cứu vãn
+                if (aiPlayer.money < 0) {
+                    aiRescueFromDebt(aiPlayer);
+                }
+
+                // 4. Nếu được tung đôi -> Tiếp tục tung, ngược lại kết thúc lượt
+                setTimeout(() => {
+                    const rollBtn = document.getElementById("roll-btn");
+                    const endBtn = document.getElementById("end-turn-btn");
+                    if (!rollBtn.disabled && endBtn.style.display === "none") {
+                        rollDice();
+                    } else if (endBtn.style.display !== "none") {
+                        endTurn();
+                    }
+                }, 850);
+            }, 750);
+        }
+
+        function aiRescueFromDebt(aiPlayer) {
+            // Ưu tiên cầm cố đất chưa xây nhà trước
+            const unmortgaged = boardData
+                .filter(c => c.owner === aiPlayer.id && !c.mortgaged && c.level === 0)
+                .sort((a, b) => a.price - b.price);
+
+            for (const c of unmortgaged) {
+                if (aiPlayer.money >= 0) break;
+                toggleMortgage(c.id);
+            }
+
+            // Nếu vẫn âm tiền thì bán các ô còn lại
+            if (aiPlayer.money < 0) {
+                const remaining = boardData
+                    .filter(c => c.owner === aiPlayer.id)
+                    .sort((a, b) => a.price - b.price);
+                for (const c of remaining) {
+                    if (aiPlayer.money >= 0) break;
+                    sellProperty(c.id);
+                }
+            }
+        }
+
+        function aiManageMortgages(aiPlayer) {
+            const mortgaged = boardData
+                .filter(c => c.owner === aiPlayer.id && c.mortgaged)
+                .sort((a, b) => b.price - a.price);
+
+            for (const c of mortgaged) {
+                const redeemCost = Math.ceil(c.price * 0.55);
+                if (aiPlayer.money - redeemCost >= 450) {
+                    toggleMortgage(c.id);
+                }
             }
         }
 
@@ -2518,6 +3767,11 @@
 
             document.getElementById("claim-wheel-btn").style.display = "none";
             document.getElementById("wheel-modal").classList.add("show");
+
+            // Nếu là AI thì tự động quay nón
+            if (p.isAI) {
+                setTimeout(() => spinWheel(), 800);
+            }
         }
 
         function spinWheel() {
@@ -2546,7 +3800,6 @@
             const canvas = document.getElementById("wheel-canvas");
             canvas.style.transform = `rotate(${currentWheelRotation}deg)`;
 
-            // Âm thanh tiếng kim gõ nhịp khi quay nón
             let tickCount = 0;
             const tickTimer = setInterval(() => {
                 playWheelTick();
@@ -2559,12 +3812,24 @@
                 isWheelSpinning = false;
                 spinBtn.style.display = "none";
 
-                playPopupChime(selectedSegment.val < 0 ? "bad" : "good");
+                const p = players[currentPlayer];
+                let finalVal = selectedSegment.val;
+                let extraNote = "";
+                if (selectedSegment.type === "money" && finalVal > 0 && p.perkId === "lucky") {
+                    finalVal = Math.round(finalVal * 1.25);
+                    extraNote = ` (🍀 Biệt tài May Mắn +25% = +$${finalVal})`;
+                }
+
+                playPopupChime(finalVal < 0 ? "bad" : "good");
                 const resBox = document.getElementById("wheel-result-text");
-                resBox.innerHTML = `🎉 Ô trúng thưởng: <span style="color:#ffffff; margin:0 6px;">[${selectedSegment.label}]</span> — ${selectedSegment.desc}`;
+                resBox.innerHTML = `🎉 Ô trúng thưởng: <span style="color:#ffffff; margin:0 6px;">[${selectedSegment.label}]</span> — ${selectedSegment.desc}${extraNote}`;
                 resBox.style.color = "#4ade80";
 
                 document.getElementById("claim-wheel-btn").style.display = "inline-block";
+
+                if (p.isAI) {
+                    setTimeout(() => applyWheelResult(), 1100);
+                }
             }, 4600);
         }
 
@@ -2573,20 +3838,52 @@
             if (!selectedSegment) return;
 
             const p = players[currentPlayer];
+            let finalVal = selectedSegment.val;
+            if (selectedSegment.type === "money" && finalVal > 0 && p.perkId === "lucky") {
+                finalVal = Math.round(finalVal * 1.25);
+            }
+
             addLog(`🎡 <b>Chiếc Nón Kỳ Diệu (${selectedSegment.label}):</b> <b style="color:${p.colorObj.light}">${p.name}</b> — ${selectedSegment.desc}`);
 
             if (selectedSegment.type === "money") {
-                p.money += selectedSegment.val;
-                if (selectedSegment.val > 0) playCoinSound();
+                p.money += finalVal;
+                if (finalVal > 0) {
+                    playCoinSound();
+                    animateMoneyTransfer(null, p.id, finalVal);
+                    setTemporaryMood(p.id, "happy", 2400);
+                } else {
+                    animateMoneyTransfer(p.id, null, Math.abs(finalVal));
+                    setTemporaryMood(p.id, "worried", 2400);
+                    triggerScreenShake();
+                }
                 checkBankrupt(p);
-                document.getElementById("end-turn-btn").style.display = "inline-block";
+                finishStepOrGrantDoubleRoll(p);
                 updateUI();
+                saveGameState();
+
+                if (p.isAI && !document.getElementById("winner-modal").classList.contains("show")) {
+                    if (p.money < 0) aiRescueFromDebt(p);
+                    setTimeout(() => {
+                        if (!document.getElementById("roll-btn").disabled && document.getElementById("end-turn-btn").style.display === "none") {
+                            rollDice();
+                        } else {
+                            endTurn();
+                        }
+                    }, 900);
+                }
             } else if (selectedSegment.type === "extraturn") {
+                rolledDoubleThisThrow = false;
                 document.getElementById("roll-btn").disabled = false;
                 document.getElementById("end-turn-btn").style.display = "none";
                 document.getElementById("dice-sum-badge").innerText = "✨ Thêm lượt! Hãy tung xúc xắc tiếp";
+                setTemporaryMood(p.id, "happy", 2400);
                 addLog(`🎲 <b style="color:${p.colorObj.light}">${p.name}</b> được tung xúc xắc thêm một lần nữa!`);
                 updateUI();
+                saveGameState();
+
+                if (p.isAI) {
+                    setTimeout(() => rollDice(), 950);
+                }
             } else if (selectedSegment.type === "move") {
                 isBusyTurn = true;
                 animatePlayerSteps(p, selectedSegment.val, () => {
@@ -2597,45 +3894,89 @@
             }
         }
 
-        /* ================= MUA ĐẤT, XÂY NHÀ, BÁN ĐẤT & KẾT THÚC LƯỢT ================= */
+        /* ================= MUA ĐẤT, XÂY NHÀ, CẦM CỐ / CHUỘC ĐẤT & BÁN ĐẤT ================= */
         function buyProperty() {
             const p = players[currentPlayer];
             const cell = boardData[p.pos];
+            const actualPrice = getBuyPrice(p, cell);
 
-            if (p.money >= cell.price && cell.owner === null) {
-                p.money -= cell.price;
+            if (p.money >= actualPrice && cell.owner === null) {
+                p.money -= actualPrice;
                 cell.owner = p.id;
+                cell.mortgaged = false;
                 playCoinSound();
+                animateMoneyTransfer(p.id, null, actualPrice);
+                setTemporaryMood(p.id, "happy", 2400);
 
-                const cellDiv = document.getElementById(`cell-${cell.id}`);
-                cellDiv.classList.add(p.id === 0 ? "owned-p1" : "owned-p2");
-                document.getElementById(`price-${cell.id}`).innerText = `Thuê: $${getRent(cell)}`;
+                refreshAllBoardCellsVisual();
+                addLog(`✨ <b style="color:${p.colorObj.light}">${p.name}</b> mua <b>${cell.name}</b> ($${actualPrice}).`);
 
-                addLog(`✨ <b style="color:${p.colorObj.light}">${p.name}</b> mua <b>${cell.name}</b> ($${cell.price}).`);
+                if (cell.type === "prop" && hasColorMonopoly(p.id, cell.color)) {
+                    addLog(`👑 <b style="color:${p.colorObj.light}">${p.name}</b> đã hoàn thành <b>Độc Quyền Nhóm Màu</b>! Tiền thuê cơ bản nhân đôi (x2) & mở khóa xây nhà!`);
+                }
+
                 document.getElementById("buy-btn").style.display = "none";
                 updateUI();
+                saveGameState();
             }
         }
 
         function upgradeProperty() {
             const p = players[currentPlayer];
             const cell = boardData[p.pos];
+            const buildCost = getBuildCost(p, cell);
 
-            if (cell.owner === p.id && cell.type === "prop" && cell.level < 5 && p.money >= cell.houseCost) {
-                p.money -= cell.houseCost;
+            if (cell.owner === p.id && cell.type === "prop" && !cell.mortgaged && hasColorMonopoly(p.id, cell.color) && cell.level < 5 && p.money >= buildCost) {
+                p.money -= buildCost;
                 cell.level += 1;
                 playCoinSound();
+                animateMoneyTransfer(p.id, null, buildCost);
+                setTemporaryMood(p.id, "happy", 2400);
 
-                const bar = document.getElementById(`bar-${cell.id}`);
-                bar.innerText = cell.level === 5 ? "🏨" : "🏠".repeat(cell.level);
-                document.getElementById(`price-${cell.id}`).innerText = `Thuê: $${getRent(cell)}`;
+                refreshAllBoardCellsVisual();
 
                 const buildingName = cell.level === 5 ? "Khách Sạn 🏨" : `Nhà cấp ${cell.level} 🏠`;
                 addLog(`🏰 <b style="color:${p.colorObj.light}">${p.name}</b> xây <b>${buildingName}</b> tại ${cell.name}! Thuê: <b>$${getRent(cell)}</b>.`);
 
                 document.getElementById("upgrade-btn").style.display = "none";
                 updateUI();
+                saveGameState();
             }
+        }
+
+        // Cầm cố / Chuộc đất (Mortgage / Redeem)
+        function toggleMortgage(cellId) {
+            const cell = boardData[cellId];
+            if (!cell || cell.owner === null) return;
+            const owner = players[cell.owner];
+
+            if (!cell.mortgaged) {
+                if (cell.level > 0) {
+                    addLog(`⚠️ Hãy bán bớt nhà trên <b>${cell.name}</b> trước khi cầm cố!`);
+                    return;
+                }
+                const mortgageVal = Math.floor(cell.price * 0.5);
+                cell.mortgaged = true;
+                owner.money += mortgageVal;
+                playCoinSound();
+                animateMoneyTransfer(null, owner.id, mortgageVal);
+                addLog(`🔒 <b style="color:${owner.colorObj.light}">${owner.name}</b> cầm cố <b>${cell.name}</b> nhận <b>+$${mortgageVal}</b> (tạm ngưng thu thuê).`);
+            } else {
+                const redeemCost = Math.ceil(cell.price * 0.55);
+                if (owner.money < redeemCost) {
+                    addLog(`⚠️ <b style="color:${owner.colorObj.light}">${owner.name}</b> cần <b>$${redeemCost}</b> để chuộc lại <b>${cell.name}</b>.`);
+                    return;
+                }
+                cell.mortgaged = false;
+                owner.money -= redeemCost;
+                playCoinSound();
+                animateMoneyTransfer(owner.id, null, redeemCost);
+                addLog(`🔓 <b style="color:${owner.colorObj.light}">${owner.name}</b> chuộc lại <b>${cell.name}</b> (-$${redeemCost}), khôi phục thu tiền thuê!`);
+            }
+
+            refreshAllBoardCellsVisual();
+            updateUI();
+            saveGameState();
         }
 
         function sellProperty(cellId) {
@@ -2644,26 +3985,24 @@
 
             const owner = players[cell.owner];
             const totalInvested = cell.price + (cell.level * (cell.houseCost || 0));
-            const refund = Math.floor(totalInvested * 0.5);
+            const refund = cell.mortgaged ? Math.floor(cell.price * 0.1) : Math.floor(totalInvested * 0.5);
 
             owner.money += refund;
             cell.owner = null;
             cell.level = 0;
+            cell.mortgaged = false;
             playCoinSound();
+            if (refund > 0) animateMoneyTransfer(null, owner.id, refund);
 
-            const cellDiv = document.getElementById(`cell-${cell.id}`);
-            cellDiv.classList.remove("owned-p1", "owned-p2");
-            document.getElementById(`price-${cell.id}`).innerText = `$${cell.price}`;
-            if (cell.type === "prop") {
-                document.getElementById(`bar-${cell.id}`).innerText = "";
-            }
+            refreshAllBoardCellsVisual();
 
             if (players[currentPlayer].pos === cellId) {
                 document.getElementById("upgrade-btn").style.display = "none";
             }
 
-            addLog(`🏦 <b style="color:${owner.colorObj.light}">${owner.name}</b> bán <b>${cell.name}</b> thu về <b>$${refund}</b>.`);
+            addLog(`🏦 <b style="color:${owner.colorObj.light}">${owner.name}</b> bán đứt <b>${cell.name}</b> thu về <b>$${refund}</b>.`);
             updateUI();
+            saveGameState();
         }
 
         function endTurn() {
@@ -2674,18 +4013,37 @@
                 return;
             }
 
+            rolledDoubleThisThrow = false;
+            consecutiveDoubles = 0;
+            updateDoubleStreakBadge();
+
             document.getElementById("buy-btn").style.display = "none";
             document.getElementById("upgrade-btn").style.display = "none";
             document.getElementById("end-turn-btn").style.display = "none";
             document.getElementById("roll-btn").disabled = false;
             document.getElementById("dice-sum-badge").innerText = "🔮 Sẵn sàng triệu hồi xúc xắc";
 
+            // Tự động chuyển cảnh Ngày / Hoàng Hôn / Đêm Neon sau mỗi 4 lượt
+            totalTurnsPlayed += 1;
+            if (totalTurnsPlayed % 4 === 0) {
+                cycleTimeOfDay(false);
+                addLog(`🌌 Thời gian trôi qua... Bầu trời chuyển sang <b>${TIME_PHASES[currentTimeIdx].label}</b>!`);
+            }
+
             currentPlayer = currentPlayer === 0 ? 1 : 0;
-            updateTurnBanner();
+            refreshPlayerAvatars();
+            updateTokens();
 
             document.getElementById("p1-card").classList.toggle("active-p1", currentPlayer === 0);
             document.getElementById("p2-card").classList.toggle("active-p2", currentPlayer === 1);
             updateUI();
+            saveGameState();
+
+            if (players[currentPlayer].isAI) {
+                document.getElementById("roll-btn").disabled = true;
+                document.getElementById("dice-sum-badge").innerText = "🤖 Máy AI đang phân tích chiến thuật...";
+                scheduleAITurn();
+            }
         }
 
         function checkBankrupt(p, forceCheck = false) {
@@ -2693,12 +4051,16 @@
                 const ownedProps = boardData.filter(c => c.owner === p.id);
                 if (ownedProps.length === 0 || forceCheck) {
                     const winner = players[p.id === 0 ? 1 : 0];
+                    triggerScreenShake();
                     playPopupChime("good");
+                    launchConfetti();
+                    try { localStorage.removeItem(SAVE_STORAGE_KEY); } catch (e) { }
+
                     document.getElementById("winner-message").innerHTML =
                         `<b style="color:${p.colorObj.light}">${p.name}</b> đã phá sản!<br>Xin chúc mừng <b style="color:${winner.colorObj.light}">${winner.name}</b> đã giành chiến thắng chung cuộc!`;
                     document.getElementById("winner-modal").classList.add("show");
                 } else {
-                    addLog(`🚨 <b style="color:${p.colorObj.light}">${p.name}</b> đang âm tiền ($${p.money})! Hãy bán bớt đất.`);
+                    addLog(`🚨 <b style="color:${p.colorObj.light}">${p.name}</b> đang âm tiền ($${p.money})! Hãy cầm cố hoặc bán bớt đất.`);
                 }
             }
         }
@@ -2713,16 +4075,29 @@
                 const owned = boardData.filter(c => c.owner === p.id);
 
                 if (owned.length === 0) {
-                    propContainer.innerHTML = `<span style="font-size:1.8vh; color:#cbd5e1;">Chưa sở hữu bất động sản</span>`;
+                    propContainer.innerHTML = `<span style="font-size:1.7vh; color:#cbd5e1;">Chưa sở hữu bất động sản</span>`;
                 } else {
                     propContainer.innerHTML = owned.map(c => {
                         const totalVal = c.price + (c.level * (c.houseCost || 0));
-                        const sellVal = Math.floor(totalVal * 0.5);
+                        const sellVal = c.mortgaged ? Math.floor(c.price * 0.1) : Math.floor(totalVal * 0.5);
+                        const mortVal = Math.floor(c.price * 0.5);
+                        const redeemVal = Math.ceil(c.price * 0.55);
                         const lvlIcon = c.level === 5 ? "🏨" : (c.level > 0 ? `🏠x${c.level}` : "");
+                        const statusTag = c.mortgaged ? `<span style="color:#fbbf24; font-size:12px;">[Cầm cố]</span>` : "";
+
+                        const mortBtnHtml = !c.mortgaged
+                            ? (c.level === 0 ? `<button type="button" class="mini-action-btn mortgage-btn" onclick="toggleMortgage(${c.id})" title="Cầm cố lấy 50% tiền mặt">Cầm +$${mortVal}</button>` : "")
+                            : `<button type="button" class="mini-action-btn redeem-btn" onclick="toggleMortgage(${c.id})" title="Chuộc lại đất">Chuộc -$${redeemVal}</button>`;
+
                         return `
-                            <div class="prop-item" style="border-left: 4px solid ${p.colorObj.main};">
-                                <span><b style="color:${c.color || p.colorObj.light}">◆</b> ${c.name} ${lvlIcon}</span>
-                                <button type="button" class="sell-btn" onclick="sellProperty(${c.id})">Bán +$${sellVal}</button>
+                            <div class="prop-item ${c.mortgaged ? 'is-mortgaged' : ''}" style="border-left: 4px solid ${p.colorObj.main};">
+                                <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+                                    <b style="color:${c.color || p.colorObj.light}">◆</b> ${c.name} ${lvlIcon} ${statusTag}
+                                </span>
+                                <div class="prop-actions">
+                                    ${mortBtnHtml}
+                                    <button type="button" class="mini-action-btn sell-btn" onclick="sellProperty(${c.id})">Bán +$${sellVal}</button>
+                                </div>
                             </div>
                         `;
                     }).join("");
