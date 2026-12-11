@@ -647,6 +647,221 @@
             margin-bottom: 22px;
             line-height: 1.5;
         }
+
+        /* ================= TỰ ĐỘNG THÍCH ỨNG ĐIỆN THOẠI & MÀN HÌNH NHỎ ================= */
+        @media (max-width: 900px),
+        (orientation: portrait) {
+            body {
+                height: auto;
+                min-height: 100dvh;
+                width: 100vw;
+                overflow-x: hidden;
+                overflow-y: auto;
+                flex-direction: column;
+                justify-content: flex-start;
+                align-items: center;
+                gap: 12px;
+                padding: 8px 6px 24px 6px;
+            }
+
+            .board {
+                width: 96vw;
+                height: 96vw;
+                min-width: 96vw;
+                max-width: 560px;
+                max-height: 560px;
+                gap: 1.5px;
+                padding: 3px;
+                border-radius: 10px;
+            }
+
+            .cell {
+                padding: 1px;
+                border-radius: 3px;
+                font-size: clamp(7.5px, 2.05vw, 12px);
+            }
+
+            .corner {
+                font-size: clamp(8px, 2.25vw, 13px);
+            }
+
+            .color-bar {
+                height: clamp(8px, 2.4vw, 13px);
+                min-height: 8px;
+                font-size: clamp(7px, 1.9vw, 11px);
+            }
+
+            .price {
+                font-size: clamp(7px, 1.95vw, 11px);
+            }
+
+            .tokens {
+                height: clamp(18px, 4.8vw, 28px);
+                gap: 1px;
+            }
+
+            .human-pawn svg {
+                width: clamp(18px, 4.8vw, 28px);
+                height: clamp(18px, 4.8vw, 28px);
+            }
+
+            .center-area {
+                padding: 6px;
+                border-radius: 8px;
+            }
+
+            .game-title {
+                font-size: clamp(16px, 4.6vw, 28px);
+                letter-spacing: 1px;
+            }
+
+            .center-sub-desc {
+                font-size: clamp(10px, 2.6vw, 14px) !important;
+            }
+
+            .turn-pill {
+                margin-top: 4px;
+                padding: 4px 12px;
+                font-size: clamp(12px, 3.2vw, 18px);
+                gap: 6px;
+            }
+
+            .dice-box {
+                font-size: clamp(18px, 5.2vw, 32px);
+                margin: 6px 0;
+                padding: 4px 14px;
+                border-radius: 10px;
+                letter-spacing: 3px;
+            }
+
+            .btn-group {
+                gap: 6px;
+                margin-top: 2px;
+            }
+
+            button {
+                padding: 8px 14px;
+                font-size: clamp(11px, 3vw, 15px);
+                touch-action: manipulation;
+            }
+
+            .center-tip-text {
+                display: none;
+            }
+
+            .sidebar {
+                height: auto;
+                width: 96vw;
+                max-width: 560px;
+                gap: 10px;
+                overflow: visible;
+            }
+
+            .player-card {
+                flex: none;
+                padding: 10px 12px;
+            }
+
+            .avatar-circle {
+                width: 38px;
+                height: 38px;
+                min-width: 38px;
+            }
+
+            .player-name-title {
+                font-size: 18px;
+                max-width: 175px;
+            }
+
+            .player-sub {
+                font-size: 12px;
+            }
+
+            .money {
+                font-size: 22px;
+            }
+
+            .prop-list {
+                max-height: 150px;
+                margin-top: 8px;
+            }
+
+            .prop-item {
+                padding: 7px 10px;
+                font-size: 14px;
+            }
+
+            .sell-btn {
+                padding: 6px 12px;
+                font-size: 13px;
+            }
+
+            .log-box {
+                height: 165px;
+                padding: 10px 12px;
+                font-size: 14px;
+            }
+
+            /* Modal thích ứng màn hình điện thoại */
+            .modal-card {
+                padding: 18px 16px;
+                border-radius: 16px;
+            }
+
+            .setup-title {
+                font-size: 22px;
+            }
+
+            .setup-desc {
+                font-size: 13.5px;
+                margin-bottom: 14px;
+            }
+
+            .input-group {
+                padding: 10px 12px;
+                margin-bottom: 12px;
+            }
+
+            .input-group label {
+                font-size: 14.5px;
+            }
+
+            .name-input {
+                height: 44px;
+                font-size: 16px;
+            }
+
+            .wheel-modal-card {
+                padding: 16px 14px;
+            }
+
+            .wheel-title {
+                font-size: 22px;
+            }
+
+            .wheel-subtitle {
+                font-size: 13.5px;
+                margin-bottom: 12px;
+            }
+
+            .wheel-stage {
+                width: min(74vw, 290px);
+                height: min(74vw, 290px);
+                margin-bottom: 12px;
+            }
+
+            .wheel-center-hub {
+                width: 42px;
+                height: 42px;
+                font-size: 18px;
+            }
+
+            .wheel-result-box {
+                font-size: 14.5px;
+                padding: 8px 10px;
+                min-height: 46px;
+            }
+        }
     </style>
 </head>
 
@@ -713,7 +928,8 @@
     <div class="board" id="board">
         <div class="center-area">
             <div class="game-title">✨ CỜ TỶ PHÚ ✨</div>
-            <p style="font-size: clamp(14px, 1.85vh, 20px); color: #e2e8f0; margin-top: 2px; font-weight: 700;">
+            <p class="center-sub-desc"
+                style="font-size: clamp(14px, 1.85vh, 20px); color: #e2e8f0; margin-top: 2px; font-weight: 700;">
                 Bàn Cờ 40 Ô &amp; Chiếc Nón Kỳ Diệu
             </p>
 
@@ -731,7 +947,8 @@
                 <button type="button" id="end-turn-btn" onclick="endTurn()">⏭️ Xong Lượt</button>
             </div>
 
-            <p style="font-size: clamp(14px, 1.85vh, 20px); color: #fde047; margin-top: 1.4vh; font-weight: 800;">
+            <p class="center-tip-text"
+                style="font-size: clamp(14px, 1.85vh, 20px); color: #fde047; margin-top: 1.4vh; font-weight: 800;">
                 💡 Hết tiền? Bấm <b>"Bán +$..."</b> bên phải để thu hồi 50% vốn!
             </p>
         </div>
